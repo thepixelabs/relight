@@ -254,6 +254,37 @@ h2 {
   .line li { padding: 0 0 0 46px; }
 }
 
+/* Highlighted differentiator callout */
+.callout-sec { margin-top: 48px; }
+.callout {
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 138, 31, .09), rgba(47, 123, 255, .12));
+  border: 1px solid rgba(77, 184, 255, .38);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .35);
+}
+.callout h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  color: var(--ink);
+}
+.callout h2 span { color: var(--sky); }
+.callout p {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #d6e0f5;
+  max-width: 78ch;
+}
+.callout strong { color: var(--ink); font-weight: 600; }
+.callout code {
+  font-family: var(--mono);
+  font-size: .9em;
+  color: var(--amber);
+  background: rgba(9, 14, 28, .65);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
 /* Section 3: Two-Column Platforms + Trust Matrix */
 .two-col {
   display: grid;
@@ -281,13 +312,6 @@ h2 {
   font: 700 12.5px var(--mono);
   margin-bottom: 2px;
 }
-.note {
-  margin-top: 22px;
-  color: var(--ink-3);
-  font-size: .9rem;
-  max-width: 82ch;
-}
-.note code { font-family: var(--mono); font-size: .86em; color: var(--ink-2); }
 
 /* Footer */
 .foot {

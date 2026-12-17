@@ -110,6 +110,13 @@
     </ol>
   </section>
 
+  <section class="callout-sec">
+    <div class="callout">
+      <h2>Works even if you install it <span>after</span> the crash.</h2>
+      <p>Local <code>tmux</code> and agent multiplexers survive closed windows, but a full reboot kills their local daemons too — and <code>tmux-resurrect</code> only brings back empty shells. <strong>relight</strong> needs no daemon, no hooks, and no prior setup. It checks your last boot time, reads the transcripts already on disk, and reopens your conversations where you left off.</p>
+    </div>
+  </section>
+
   <section class="info-sec">
     <div class="two-col">
       <div>
@@ -118,20 +125,19 @@
           <li><b>macOS · iTerm2</b><span>Opens a new window and one tab per session.</span></li>
           <li><b>tmux</b><span>A dedicated window for each session.</span></li>
           <li class="soft"><b>macOS · Terminal.app</b><span>One window per session.</span></li>
-          <li class="soft"><b>Any other terminal</b><span>Prints the exact commands to run (<code>--print</code>).</span></li>
+          <li class="soft"><b>Any other terminal</b><span>Prints the commands to run (<code>--print</code>), with <code>--plain</code> mode for pipes and scripts. macOS &amp; Linux only.</span></li>
         </ul>
       </div>
       <div>
         <h2>Built to trust</h2>
         <ul class="trust">
           <li><b>Read-only</b><span>Never touches agent transcripts or history files.</span></li>
-          <li><b>Zero dependencies</b><span>Pure Python 3.9+ stdlib (<code>curses</code>). Clone and run.</span></li>
+          <li><b>Zero setup, zero deps</b><span>Pure Python 3.9+ stdlib (<code>curses</code>). No daemon or hooks beforehand — works even if you clone it after the crash.</span></li>
           <li><b>No network</b><span>100% local. Zero telemetry, zero calls home.</span></li>
           <li><b>Permission parity</b><span>Skip-permissions is restored only where it was already on (<code>--ask-permissions</code> turns it off).</span></li>
         </ul>
       </div>
     </div>
-    <p class="note">Gemini uses Google's Antigravity CLI (<code>agy</code>). relight lists sessions by recent activity before the restart, marks sessions that are already running so they aren't opened twice, and keeps a <code>--plain</code> mode for pipes and scripts. Windows is not supported.</p>
   </section>
 </main>
 
