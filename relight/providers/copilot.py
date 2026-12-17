@@ -39,11 +39,13 @@ def _read(path, before):
     return title, last, skip, cwd
 
 
-def sessions(root, before):
+def sessions(root, before, since=0.0):
     for folder in Path(root).glob("session-state/*"):
         events = folder / "events.jsonl"
         try:
             touched = events.stat().st_mtime
+            if touched < since:
+                continue
             title, last, skip, started_in = _read(events, before)
         except OSError:
             continue

@@ -44,10 +44,12 @@ def _read(path, before):
     return meta, title, last, skip
 
 
-def sessions(root, before):
+def sessions(root, before, since=0.0):
     for path in Path(root).glob("sessions/**/rollout-*.jsonl"):
         try:
             touched = path.stat().st_mtime
+            if touched < since:
+                continue
             meta, title, last, skip = _read(path, before)
         except OSError:
             continue

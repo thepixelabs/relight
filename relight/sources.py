@@ -11,10 +11,13 @@ def find(before, hours, roots=None):
     """
     if roots is None:
         roots = {name: module.default_root() for name, module in PROVIDERS.items()}
+    since = before - hours * 3600
+    # A file last written before this can hold neither recent activity
+    # nor a "touched just before the crash" timestamp.
+    oldest = min(since, before - 7200)
     found = []
     for name, root in roots.items():
-        found += PROVIDERS[name].sessions(root, before)
-    since = before - hours * 3600
+        found += PROVIDERS[name].sessions(root, before, oldest)
     keep = [s for s in found
             if s.last >= since or before - 7200 < s.touched < before + 60]
     return sorted(keep, key=lambda s: s.last, reverse=True)

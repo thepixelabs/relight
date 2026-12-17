@@ -53,7 +53,7 @@ def _skipped(logs, ident):
     return False
 
 
-def sessions(root, before):
+def sessions(root, before, since=0.0):
     root, seen = Path(root), {}
     history = root / "history.jsonl"
     if not history.is_file():
@@ -63,7 +63,7 @@ def sessions(root, before):
         stamp = record.get("timestamp")
         if not isinstance(ident, str) or not isinstance(stamp, (int, float)):
             continue
-        if stamp / 1000 < before:
+        if since <= stamp / 1000 < before:
             seen[ident] = (stamp / 1000, record.get("workspace"), record.get("display"))
     meta = _meta(root / "conversation_summaries.db")
     logs = _logs(root, before)
