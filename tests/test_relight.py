@@ -110,6 +110,18 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual((found.title, found.cwd), ("Release notes", "/w"))
         self.assertEqual(found.argv(), ["copilot", f"--resume={IDENT}"])
 
+    def test_list_is_kept_for_the_same_restart(self):
+        first = [sources.Session("claude", IDENT, "/w", "a", 1.0)]
+        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": self.tmp.name}), \
+                mock.patch.object(cli.boot, "boot_time", return_value=BOOT), \
+                mock.patch.object(cli.sources, "find", return_value=first) as find:
+            args = cli.parse([])
+            self.assertEqual(cli.scan(args), first)
+            find.return_value = []          # files changed since: ignored
+            self.assertEqual(cli.scan(args), first)
+            self.assertEqual(cli.scan(cli.parse(["--refresh"])), [])
+            self.assertEqual(find.call_count, 2)
+
     def test_picking(self):
         self.assertEqual(cli.pick("3 1-2,3", 5), [3, 1, 2])
         self.assertEqual(cli.pick("all", 2), [1, 2])

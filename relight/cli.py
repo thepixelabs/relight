@@ -8,7 +8,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from . import __version__, boot, sources, terminals
+from . import __version__, boot, running, sources, terminals
 
 
 def cache_file():
@@ -16,27 +16,32 @@ def cache_file():
     return Path(base) / "relight" / "last.json"
 
 
-def save(sessions):
-    """Remember the list so `open 3` means what the user just saw."""
+def save(key, sessions):
+    """Keep the list, so its numbers stay the same on every run."""
     path = cache_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps([asdict(s) for s in sessions]), encoding="utf-8")
+    data = {"key": key, "sessions": [asdict(s) for s in sessions]}
+    path.write_text(json.dumps(data), encoding="utf-8")
     path.chmod(0o600)
 
 
-def load():
+def load(key=None):
+    """The saved list; with `key`, only if it was made for the same cutoff."""
     try:
-        rows = json.loads(cache_file().read_text(encoding="utf-8"))
-        return [sources.Session(**row) for row in rows]
-    except (OSError, ValueError, TypeError):
+        data = json.loads(cache_file().read_text(encoding="utf-8"))
+        if key is not None and data["key"] != key:
+            return []
+        return [sources.Session(**row) for row in data["sessions"]]
+    except (OSError, ValueError, TypeError, KeyError):
         return []
 
 
-def show(sessions):
+def show(sessions, open_ids=()):
     for number, s in enumerate(sessions, 1):
         when = time.strftime("%b %d %H:%M", time.localtime(s.last))
         folder = sources.clean(s.cwd.replace(str(Path.home()), "~", 1), 200)
         mark = "  [skips permissions]" if s.skip else ""
+        mark += "  [already open]" if s.id in open_ids else ""
         print(f"{number:>3}  {s.tool:<7}  {when}  {s.title}\n{'':>14}{folder}{mark}")
 
 
@@ -68,18 +73,27 @@ def parse(argv):
     parser.add_argument("--now", action="store_true",
                         help="count back from now (only your terminal crashed)")
     parser.add_argument("--print", action="store_true", dest="dry",
-                        help="print the commands instead of opening tabs")
+                        help="print the commands instead of opening them")
     parser.add_argument("--ask-permissions", action="store_true",
                         help="never add a skip-permissions flag")
+    parser.add_argument("--refresh", action="store_true",
+                        help="build the list again instead of reusing the saved one")
     parser.add_argument("--terminal", choices=["iterm", "terminal", "tmux"])
     parser.add_argument("--version", action="version", version=__version__)
     return parser.parse_args(argv)
 
 
 def scan(args):
-    before = None if args.now else boot.boot_time()
-    sessions = sources.find(before or time.time(), args.hours)
-    save(sessions)
+    """The list for this restart. Built once, then reused, so numbers never shift:
+    resuming a session rewrites its file, which would otherwise change the list."""
+    restart = None if args.now else boot.boot_time()
+    key = [round(restart) if restart else "now", args.hours]
+    if restart and not args.refresh:
+        saved = load(key)
+        if saved:
+            return saved
+    sessions = sources.find(restart or time.time(), args.hours)
+    save(key, sessions)
     return sessions
 
 
@@ -98,6 +112,13 @@ def ask(total):
 
 
 def reopen(chosen, args):
+    open_ids = running.running_ids(chosen)
+    for number, session in chosen:
+        if session.id in open_ids:
+            print(f"Skipping {number}: it is already open.")
+    chosen = [s for _, s in chosen if s.id not in open_ids]
+    if not chosen:
+        return 0
     if args.ask_permissions:
         for session in chosen:
             session.skip = False
@@ -108,7 +129,7 @@ def reopen(chosen, args):
     try:
         terminals.open_all(chosen, terminal)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
-        print(f"Could not open tabs: {error}\nAdd --print to get the commands.")
+        print(f"Could not open a new window: {error}\nAdd --print to get the commands.")
         return 1
     print(f"Reopened {len(chosen)}.")
     return 0
@@ -127,8 +148,8 @@ def main(argv=None):
             print(f"Use numbers from 1 to {len(sessions)}, or all.")
             return 2
     else:
-        show(sessions)
+        show(sessions, running.running_ids(sessions))
         if not sys.stdin.isatty():
             return 0
         numbers = ask(len(sessions))
-    return reopen([sessions[n - 1] for n in numbers], args) if numbers else 0
+    return reopen([(n, sessions[n - 1]) for n in numbers], args) if numbers else 0

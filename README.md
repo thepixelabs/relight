@@ -36,6 +36,11 @@ its tool's skip-permissions flag, and is reopened the same way.
 | `--print` | show the commands, open nothing |
 | `--hours 72` | look further back than 12 hours |
 | `--now` | only your terminal crashed, not the computer |
+| `--refresh` | build the list again |
+
+The list is saved after the first run, so its numbers stay the same no matter
+how often you run it or how many sessions you reopen. Sessions that are still
+running are marked `[already open]` and are not opened twice.
 
 ## What it reads
 
