@@ -28,34 +28,17 @@
       <code class="cmd"><b>$</b>brew install thepixelabs/tap/backtabs</code>
       <p class="meta">then type backtabs · no dependencies · no network · MIT</p>
     </div>
-    <div class="win">
-      <input type="radio" name="t" id="t1" checked aria-label="backtabs list">
-      <input type="radio" name="t" id="t2" aria-label="webapp session">
-      <input type="radio" name="t" id="t3" aria-label="cli session">
-      <div class="tabs"><label for="t1">backtabs</label><label for="t2">webapp</label><label for="t3">cli</label></div>
-      <pre class="pane p1"><span class="o">$</span> backtabs
-  <span class="o">1</span>  claude  Fix the login redirect
-             <span class="b">~/code/webapp</span>
-  <span class="o">2</span>  agy     Draft release notes
-             <span class="b">~/code/cli</span>
+    <ol class="win">
+      <li><h2 class="step">1 · You type one word</h2>
+<pre><span class="o">$</span> backtabs</pre></li>
+      <li><h2 class="step">2 · It lists what you had open</h2>
+<pre><span class="o">1</span>  Fix the login redirect   <span class="d">claude</span>
+<span class="o">2</span>  Draft release notes      <span class="d">agy</span>
 
-Which ones? (e.g. 1 3 5-7, all): <span class="b">all</span>
-<span class="b">Reopened 2.</span> Click the other tabs.</pre>
-      <pre class="pane p2"><span class="o">$</span> cd ~/code/webapp &amp;&amp; claude --resume 3f9a12c8
-
-<span class="d">Resumed. Fix the login redirect</span>
-
-<span class="o">&gt;</span> the computer crashed, where were we?
-<span class="b">Back in the same conversation,</span>
-<span class="b">in the same folder.</span></pre>
-      <pre class="pane p3"><span class="o">$</span> cd ~/code/cli &amp;&amp; agy --conversation 7b20e4d1
-
-<span class="d">Resumed. Draft release notes</span>
-
-<span class="o">&gt;</span> carry on with the notes
-<span class="b">Picking up from your last message.</span></pre>
-      <p class="hint">an example · the tabs are clickable</p>
-    </div>
+Which ones? <span class="b">all</span></pre></li>
+      <li><h2 class="step">3 · Your tabs are back</h2>
+        <div class="back"><span>Fix the login redirect</span><span>Draft release notes</span></div></li>
+    </ol>
   </section>
 
   <section>
