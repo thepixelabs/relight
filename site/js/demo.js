@@ -43,18 +43,12 @@
   let groupMode = "time";
   let selected = new Set([1, 2]);
   let activeNum = 1;
-  let restored = [];
 
-  const hero = document.getElementById("hero");
   const shell = document.getElementById("demo-shell");
   const termWin = document.getElementById("term-win");
   const listEl = document.getElementById("tui-list");
   const inspEl = document.getElementById("tui-inspector");
   const summaryEl = document.getElementById("tui-summary");
-  const pillEl = document.getElementById("term-state-pill");
-  const tabsEl = document.getElementById("restored-tabs");
-  const btnRelight = document.getElementById("btn-relight");
-  const btnCrash = document.getElementById("btn-crash");
   const groupBtns = Array.from(document.querySelectorAll(".gbtn"));
 
   function mountEmber() {
@@ -88,32 +82,11 @@
     return nums;
   }
 
-  function setVisualState(isRelit) {
-    const state = isRelit ? "relit" : "idle";
-    hero.dataset.state = state;
-    shell.dataset.state = state;
-    pillEl.textContent = isRelit ? `${restored.length} restored` : "boot 03:14";
-  }
-
-  function renderTabs() {
-    tabsEl.textContent = "";
-    if (!restored.length) {
-      const hint = document.createElement("span");
-      hint.className = "rtab-empty";
-      hint.textContent = "No restored tabs yet — pick sessions and hit Relight.";
-      tabsEl.appendChild(hint);
-      return;
-    }
-    for (const s of restored) {
-      const tab = document.createElement("span");
-      tab.className = `rtab rtab-${s.tool}`;
-      const dot = document.createElement("span");
-      dot.className = "rtab-dot";
-      const label = document.createElement("span");
-      label.textContent = `${s.tool}: ${s.title}`;
-      tab.append(dot, label);
-      tabsEl.appendChild(tab);
-    }
+  function span(cls, text) {
+    const el = document.createElement("span");
+    el.className = cls;
+    el.textContent = text;
+    return el;
   }
 
   function renderInspector() {
@@ -155,17 +128,15 @@
           s.open ? "is-open" : "",
         ].filter(Boolean).join(" ");
 
-        const cur = span("r-cur", isCur ? "▸" : " ");
-        const box = span("r-box", s.open ? "[—]" : picked ? "[✓]" : "[ ]");
-        const num = span("r-num", `#${s.num}`);
-        const tool = span(`r-tool t-${s.tool}`, s.tool);
-        const title = span("r-title", s.title);
-        const when = span("r-time", s.time);
-        const badge = span(
-          s.open ? "r-badge is-open" : "r-badge",
-          s.open ? "[open]" : s.skip ? "!skip" : ""
+        btn.append(
+          span("r-cur", isCur ? "▸" : " "),
+          span("r-box", s.open ? "[—]" : picked ? "[✓]" : "[ ]"),
+          span("r-num", `#${s.num}`),
+          span(`r-tool t-${s.tool}`, s.tool),
+          span("r-title", s.title),
+          span("r-time", s.time),
+          span(s.open ? "r-badge is-open" : "r-badge", s.open ? "[open]" : s.skip ? "!skip" : "")
         );
-        btn.append(cur, box, num, tool, title, when, badge);
         btn.addEventListener("click", () => {
           activeNum = s.num;
           toggle(s);
@@ -176,22 +147,13 @@
 
     const openCount = SESSIONS.filter((s) => s.open).length;
     summaryEl.textContent = `${SESSIONS.length} sessions · ${openCount} open · ${selected.size} picked`;
-    btnRelight.textContent = selected.size ? `⚡ Relight (${selected.size})` : "⚡ Relight";
+    shell.dataset.state = selected.size > 0 ? "relit" : "idle";
     for (const gb of groupBtns) {
       const active = gb.dataset.group === groupMode;
       gb.classList.toggle("is-active", active);
       gb.setAttribute("aria-selected", String(active));
     }
-    setVisualState(restored.length > 0);
     renderInspector();
-    renderTabs();
-  }
-
-  function span(cls, text) {
-    const el = document.createElement("span");
-    el.className = cls;
-    el.textContent = text;
-    return el;
   }
 
   function toggle(s) {
@@ -202,34 +164,12 @@
     renderList();
   }
 
-  function relightNow() {
-    const picks = selected.size
-      ? SESSIONS.filter((s) => selected.has(s.num) && !s.open)
-      : SESSIONS.filter((s) => s.num === activeNum && !s.open);
-    if (!picks.length) return;
-    restored = picks;
-    renderList();
-  }
-
-  function simulateCrash() {
-    restored = [];
-    selected = new Set([1, 2]);
-    activeNum = 1;
-    shell.classList.remove("is-crashing");
-    void shell.offsetWidth;
-    shell.classList.add("is-crashing");
-    renderList();
-  }
-
   groupBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       groupMode = btn.dataset.group;
       renderList();
     });
   });
-
-  btnRelight.addEventListener("click", relightNow);
-  btnCrash.addEventListener("click", simulateCrash);
 
   termWin.addEventListener("keydown", (e) => {
     const order = orderedNumbers();
@@ -256,13 +196,9 @@
       const allPicked = openable.every((n) => selected.has(n));
       selected = allPicked ? new Set() : new Set(openable);
       renderList();
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      relightNow();
     }
   });
 
-  // One-click install copy button
   const copyBtn = document.getElementById("copy-btn");
   if (copyBtn) {
     const cmdText = "git clone https://github.com/thepixelabs/relight && cd relight && python3 -m relight";

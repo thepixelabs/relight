@@ -56,8 +56,6 @@
     </div>
 
     <div class="demo-shell" id="demo-shell" data-state="idle">
-      <div class="restored-tabs" id="restored-tabs" aria-live="polite"></div>
-
       <div class="term-win" id="term-win" tabindex="0" aria-label="Interactive relight TUI preview">
         <div class="term-bar">
           <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -86,11 +84,7 @@
         <div class="tui-inspector" id="tui-inspector"></div>
 
         <div class="tui-actions">
-          <span class="tui-keys">click or <kbd>j</kbd><kbd>k</kbd> <kbd>space</kbd> <kbd>g</kbd> <kbd>enter</kbd></span>
-          <div class="tui-btns">
-            <button type="button" class="btn-crash" id="btn-crash">↻ Simulate 3am crash</button>
-            <button type="button" class="btn-relight" id="btn-relight">⚡ Relight (2)</button>
-          </div>
+          <span class="tui-keys"><kbd>↑↓</kbd>/<kbd>jk</kbd> move · <kbd>space</kbd> pick · <kbd>g</kbd> group · <kbd>enter</kbd> reopen · <kbd>q</kbd> quit</span>
         </div>
       </div>
     </div>

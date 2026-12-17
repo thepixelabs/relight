@@ -1,49 +1,5 @@
-/* Interactive TUI hero demo, kinetic timeline, two-column matrix, footer. */
-
-/* Restored terminal tabs that pop open above the TUI window */
+/* Interactive TUI hero preview, kinetic timeline, two-column matrix, footer. */
 .demo-shell { position: relative; }
-
-.restored-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 32px;
-  margin-bottom: 8px;
-  align-items: flex-end;
-}
-
-.rtab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 9px 9px 2px 2px;
-  font: 600 11.5px var(--mono);
-  color: var(--ink);
-  background: rgba(47, 123, 255, .2);
-  border: 1px solid var(--sky);
-  border-bottom: 2px solid var(--sky);
-  box-shadow: 0 0 18px rgba(47, 123, 255, .3);
-  @media (prefers-reduced-motion: no-preference) {
-    animation: tabPop .38s cubic-bezier(.2, 1.45, .4, 1) backwards;
-  }
-}
-.rtab .rtab-dot { width: 6px; height: 6px; border-radius: 50%; }
-.rtab-claude .rtab-dot { background: var(--orange); }
-.rtab-gemini .rtab-dot { background: var(--sky); }
-.rtab-codex .rtab-dot { background: var(--green); }
-.rtab-copilot .rtab-dot { background: var(--violet); }
-
-.rtab-empty {
-  font: 500 11.5px var(--mono);
-  color: var(--ink-3);
-  padding: 4px 2px;
-}
-
-@keyframes tabPop {
-  from { opacity: 0; transform: translateY(10px) scale(.94); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
 
 /* Interactive TUI Window */
 .term-win {
@@ -63,17 +19,6 @@
     0 28px 70px rgba(0, 0, 0, .58),
     -12px 12px 0 -4px rgba(77, 184, 255, .22),
     0 0 56px rgba(47, 123, 255, .34);
-}
-.demo-shell.is-crashing .term-win {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: crashShake .32s ease;
-  }
-}
-@keyframes crashShake {
-  0%, 100% { transform: translateX(0); opacity: 1; }
-  25% { transform: translateX(-4px); opacity: .65; }
-  55% { transform: translateX(4px); opacity: .8; }
-  80% { transform: translateX(-2px); opacity: .95; }
 }
 
 .term-bar {
@@ -235,29 +180,6 @@
   color: var(--ink-2);
   font: 600 10.5px var(--mono);
 }
-.tui-btns { display: flex; gap: 8px; }
-
-.btn-crash {
-  padding: 5px 10px;
-  border-radius: 7px;
-  font: 600 11.5px var(--mono);
-  color: var(--ink-2);
-  background: rgba(255, 138, 31, .1);
-  border: 1px solid rgba(255, 138, 31, .3);
-  transition: background .16s ease, color .16s ease;
-}
-.btn-crash:hover { background: rgba(255, 138, 31, .22); color: var(--amber); }
-
-.btn-relight {
-  padding: 5px 12px;
-  border-radius: 7px;
-  font: 700 11.5px var(--mono);
-  color: #071022;
-  background: var(--sky);
-  box-shadow: 0 0 18px rgba(77, 184, 255, .45);
-  transition: transform .14s ease, filter .14s ease;
-}
-.btn-relight:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 /* Section 2: Goodnight, agents Timeline */
 h2 {
