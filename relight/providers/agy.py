@@ -29,20 +29,27 @@ def _meta(database):
     return {row[0]: (row[1], row[2]) for row in rows}
 
 
-def _skipped(root, ident, before):
-    """Did the last agy process before `before` that used it skip permissions?"""
-    used = re.compile(r"(Created|Streaming|Sending user message to) conversation.*"
-                      + re.escape(ident))
+def _logs(root, before):
+    """Text of each CLI log started before `before`, newest first. Read once."""
+    texts = []
     for log in sorted(Path(root).glob("log/cli-*.log"), reverse=True):
         try:
             started = datetime.strptime(log.stem, "cli-%Y%m%d_%H%M%S").timestamp()
-            if started >= before:
-                continue
-            text = log.read_text(encoding="utf-8", errors="replace")
+            if started < before:
+                texts.append(log.read_text(encoding="utf-8", errors="replace"))
         except (OSError, ValueError):
             continue
+    return texts
+
+
+def _skipped(logs, ident):
+    """Did the last agy process that used this conversation skip permissions?"""
+    used = re.compile(r"(Created|Streaming|Sending user message to) conversation.*"
+                      + re.escape(ident))
+    marker = SKIP["gemini"] + ": auto-approving"
+    for text in logs:
         if used.search(text):
-            return f"{SKIP["gemini"]}: auto-approving" in text
+            return marker in text
     return False
 
 
@@ -59,9 +66,10 @@ def sessions(root, before):
         if stamp / 1000 < before:
             seen[ident] = (stamp / 1000, record.get("workspace"), record.get("display"))
     meta = _meta(root / "conversation_summaries.db")
+    logs = _logs(root, before)
     for ident, (last, workspace, display) in seen.items():
         title, parent = meta.get(ident, ("", ""))
         if not parent and SAFE_ID.match(ident):
             yield Session("gemini", ident, workspace or os.path.expanduser("~"),
                           clean(title or display or ""), last,
-                          skip=_skipped(root, ident, before))
+                          skip=_skipped(logs, ident))

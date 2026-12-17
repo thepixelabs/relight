@@ -10,9 +10,19 @@ def default_root():
 
 
 def _unrestricted(context):
+    """No approvals and no sandbox: what --dangerously-bypass-approvals-and-sandbox sets.
+
+    Newer Codex records `permission_profile: {"type": "disabled"}`; older
+    versions recorded `sandbox_policy: {"type": "danger-full-access"}`.
+    """
+    if context.get("approval_policy") != "never":
+        return False
+    profile = context.get("permission_profile")
+    if isinstance(profile, dict) and profile.get("type") == "disabled":
+        return True
     sandbox = context.get("sandbox_policy")
-    kind = sandbox.get("type") or sandbox.get("mode") if isinstance(sandbox, dict) else sandbox
-    return context.get("approval_policy") == "never" and kind == "danger-full-access"
+    kind = sandbox.get("type") if isinstance(sandbox, dict) else sandbox
+    return kind == "danger-full-access"
 
 
 def _read(path, before):

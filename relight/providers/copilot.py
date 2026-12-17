@@ -21,18 +21,22 @@ def _workspace(path):
 
 
 def _read(path, before):
-    title, last, skip = "", 0.0, False
+    title, last, skip, cwd = "", 0.0, False, ""
     for record in json_lines(path):
         stamp = epoch(record.get("timestamp"))
         data = record.get("data")
-        if stamp >= before or not isinstance(data, dict):
+        if not isinstance(data, dict):
+            continue
+        if record.get("type") == "session.start" and isinstance(data.get("context"), dict):
+            cwd = cwd or str(data["context"].get("cwd") or "")
+        if stamp >= before:
             continue
         last = max(last, stamp)
         if record.get("type") == "session.permissions_changed":
             skip = data.get("allowAllPermissions") is True
         if record.get("type") == "user.message":
             title = title or str(data.get("content", ""))
-    return title, last, skip
+    return title, last, skip, cwd
 
 
 def sessions(root, before):
@@ -40,11 +44,14 @@ def sessions(root, before):
         events = folder / "events.jsonl"
         try:
             touched = events.stat().st_mtime
-            info = _workspace(folder / "workspace.yaml")
-            title, last, skip = _read(events, before)
+            title, last, skip, started_in = _read(events, before)
         except OSError:
             continue
-        cwd = info.get("cwd")
+        try:
+            info = _workspace(folder / "workspace.yaml")
+        except OSError:
+            info = {}
+        cwd = info.get("cwd") or started_in
         if title and cwd and last and SAFE_ID.match(folder.name):
             yield Session("copilot", folder.name, cwd,
                           clean(info.get("name") or title), last, touched, skip)

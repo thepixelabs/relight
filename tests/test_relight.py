@@ -66,12 +66,19 @@ class SourcesTest(unittest.TestCase):
         at = "2033-05-18T03:00:00Z"
         rows = [("session_meta", {"id": IDENT, "cwd": "/w", "source": "cli"}),
                 ("turn_context", {"approval_policy": "never",
-                                  "sandbox_policy": {"type": "danger-full-access"}}),
+                                  "permission_profile": {"type": "disabled"}}),
                 ("event_msg", {"type": "user_message", "message": "fix it"})]
         (folder / "rollout-x.jsonl").write_text("\n".join(
             json.dumps({"timestamp": at, "type": k, "payload": p}) for k, p in rows))
         [found] = sources.find(BOOT, 12, {"codex": root})
         self.assertEqual(found.argv(), ["codex", "resume", IDENT, base.SKIP["codex"]])
+
+    def test_codex_older_sandbox_field(self):
+        from relight.providers import codex
+        old = {"approval_policy": "never", "sandbox_policy": {"type": "danger-full-access"}}
+        self.assertTrue(codex._unrestricted(old))
+        self.assertFalse(codex._unrestricted({"approval_policy": "on-request",
+                                              "permission_profile": {"type": "disabled"}}))
 
     def test_copilot_session(self):
         root = Path(self.tmp.name) / "copilot"
