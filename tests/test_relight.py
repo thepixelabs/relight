@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from relight import cli, sources, terminals
+from relight.providers import base
 
 BOOT = 2_000_000_000.0
 IDENT = "11111111-2222-3333-4444-555555555555"
@@ -20,7 +21,7 @@ class SourcesTest(unittest.TestCase):
         self.agy.mkdir()
 
     def find(self):
-        return sources.find(BOOT, 12, self.claude, self.agy)
+        return sources.find(BOOT, 12, {"claude": self.claude, "gemini": self.agy})
 
     def test_claude_session_ignores_activity_after_boot(self):
         rows = [{"type": "user", "cwd": "/w", "timestamp": "2033-05-18T03:00:00Z"},
@@ -40,7 +41,8 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual([s.id for s in self.find()], [IDENT])
 
     def test_missing_folders(self):
-        self.assertEqual(sources.find(BOOT, 12, "/nope", "/nope"), [])
+        roots = dict.fromkeys(("claude", "gemini", "codex", "copilot"), "/nope")
+        self.assertEqual(sources.find(BOOT, 12, roots), [])
 
     def test_command_quotes_folder(self):
         s = sources.Session("claude", IDENT, "/a b;c", "t", 1.0)
@@ -55,7 +57,35 @@ class SourcesTest(unittest.TestCase):
         path = self.claude / "projects" / "p" / f"{IDENT}.jsonl"
         path.write_text("\n".join(map(json.dumps, rows)))
         [found] = self.find()
-        self.assertEqual(found.argv()[-1], sources.SKIP_FLAG)
+        self.assertEqual(found.argv()[-1], base.SKIP["claude"])
+
+    def test_codex_session(self):
+        root = Path(self.tmp.name) / "codex"
+        folder = root / "sessions" / "2033" / "05" / "18"
+        folder.mkdir(parents=True)
+        at = "2033-05-18T03:00:00Z"
+        rows = [("session_meta", {"id": IDENT, "cwd": "/w", "source": "cli"}),
+                ("turn_context", {"approval_policy": "never",
+                                  "sandbox_policy": {"type": "danger-full-access"}}),
+                ("event_msg", {"type": "user_message", "message": "fix it"})]
+        (folder / "rollout-x.jsonl").write_text("\n".join(
+            json.dumps({"timestamp": at, "type": k, "payload": p}) for k, p in rows))
+        [found] = sources.find(BOOT, 12, {"codex": root})
+        self.assertEqual(found.argv(), ["codex", "resume", IDENT, base.SKIP["codex"]])
+
+    def test_copilot_session(self):
+        root = Path(self.tmp.name) / "copilot"
+        folder = root / "session-state" / IDENT
+        folder.mkdir(parents=True)
+        (folder / "workspace.yaml").write_text("id: x\ncwd: /w\nname: Release notes\n")
+        rows = [("user.message", {"content": "hi"}),
+                ("session.permissions_changed", {"allowAllPermissions": False})]
+        (folder / "events.jsonl").write_text("\n".join(
+            json.dumps({"timestamp": "2033-05-18T03:00:00Z", "type": k, "data": d})
+            for k, d in rows))
+        [found] = sources.find(BOOT, 12, {"copilot": root})
+        self.assertEqual((found.title, found.cwd), ("Release notes", "/w"))
+        self.assertEqual(found.argv(), ["copilot", f"--resume={IDENT}"])
 
     def test_picking(self):
         self.assertEqual(cli.pick("3 1-2,3", 5), [3, 1, 2])

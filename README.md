@@ -3,7 +3,8 @@
 Your computer crashed and every AI coding session went with it. The conversations
 are still on disk. `relight` lists them and reopens each in its own tab.
 
-Works with Claude Code and agy (Google Antigravity CLI). Python 3.9+, no dependencies.
+Works with Claude Code, Gemini (through Google Antigravity CLI, `agy`), Codex and Copilot CLI.
+Python 3.9+, no dependencies.
 
 ## Run it
 
@@ -17,7 +18,7 @@ It lists your recent sessions and asks which to reopen:
 
       1  claude  May 17 23:41  Fix the login redirect
                  ~/code/webapp
-      2  agy     May 17 23:02  Draft release notes
+      2  gemini  May 17 23:02  Draft release notes
                  ~/code/cli  [skips permissions]
 
     Which ones? (e.g. 1 3 5-7, all, or Enter to quit):
@@ -26,7 +27,7 @@ Each one reopens in iTerm2, Terminal.app or tmux, in its own folder.
 In other terminals the commands are printed for you to run.
 
 A session marked `[skips permissions]` was running with
-`--dangerously-skip-permissions`, and is reopened the same way.
+its tool's skip-permissions flag, and is reopened the same way.
 
 | Add to the command | Does |
 |---|---|
@@ -38,8 +39,15 @@ A session marked `[skips permissions]` was running with
 
 ## What it reads
 
-- `~/.claude/projects/` (or `$CLAUDE_CONFIG_DIR`)
-- `~/.gemini/antigravity-cli/`
+| Agent | Folder | Override |
+|---|---|---|
+| Claude Code | `~/.claude/projects/` | `CLAUDE_CONFIG_DIR` |
+| Gemini (`agy`) | `~/.gemini/antigravity-cli/` | |
+| Codex | `~/.codex/sessions/` | `CODEX_HOME` |
+| Copilot CLI | `~/.copilot/session-state/` | `COPILOT_HOME` |
+
+The open source `gemini` CLI is a different program and is not supported.
+Codex support follows its published source and has not been run against a real install.
 
 It only reads these, and makes no network requests. It saves the last list to
 `~/.cache/relight/last.json`, which contains your session titles and folders.

@@ -37,7 +37,7 @@ def show(sessions):
         when = time.strftime("%b %d %H:%M", time.localtime(s.last))
         folder = sources.clean(s.cwd.replace(str(Path.home()), "~", 1), 200)
         mark = "  [skips permissions]" if s.skip else ""
-        print(f"{number:>3}  {s.tool:<6}  {when}  {s.title}\n{'':>13}{folder}{mark}")
+        print(f"{number:>3}  {s.tool:<7}  {when}  {s.title}\n{'':>14}{folder}{mark}")
 
 
 def pick(text, total):
@@ -70,7 +70,7 @@ def parse(argv):
     parser.add_argument("--print", action="store_true", dest="dry",
                         help="print the commands instead of opening tabs")
     parser.add_argument("--ask-permissions", action="store_true",
-                        help="never add --dangerously-skip-permissions")
+                        help="never add a skip-permissions flag")
     parser.add_argument("--terminal", choices=["iterm", "terminal", "tmux"])
     parser.add_argument("--version", action="version", version=__version__)
     return parser.parse_args(argv)
