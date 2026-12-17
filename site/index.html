@@ -3,70 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>relight: get your AI coding sessions back</title>
+  <title>relight — get your AI coding sessions back</title>
   <meta name="description" content="Your computer crashed and took your coding agent sessions with it. relight lists your Claude Code, Gemini, Codex and Copilot CLI sessions and reopens them.">
   <meta name="theme-color" content="#090e1c">
   <link rel="canonical" href="https://relight.pixelabs.net/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="relight: get your AI coding sessions back">
+  <meta property="og:title" content="relight — get your AI coding sessions back">
   <meta property="og:description" content="Your computer crashed and took your coding agent sessions with it. relight lists your Claude Code, Gemini, Codex and Copilot CLI sessions and reopens them.">
   <meta property="og:url" content="https://relight.pixelabs.net/">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/page.css">
+  <script src="js/demo.js" defer></script>
 </head>
 <body>
 <header class="wrap head">
-  <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="26" height="26">relight</a>
-  <nav><a href="https://github.com/thepixelabs/relight">GitHub</a><a href="https://pixelabs.net">Pixelabs</a></nav>
+  <a class="brand" href="./">
+    <svg class="brand-ember" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="#0e1529" stroke="rgba(77,184,255,.35)"/>
+      <path class="ember-body" d="M16 4.5C19 10 24.5 12 24.5 19C24.5 24 20.8 26.8 16 26.8C11.2 26.8 7.5 24 7.5 19C7.5 13.5 11.2 11 13.2 8.2C13.8 10 14.7 10.5 15.2 9.1C15.6 7.5 15.7 6 16 4.5Z"/>
+      <circle cx="13" cy="18.6" r="1.5" fill="#090e1c"/>
+      <circle cx="19" cy="18.6" r="1.5" fill="#090e1c"/>
+    </svg>
+    <span>relight</span>
+  </a>
+  <nav>
+    <a href="https://github.com/thepixelabs/relight">GitHub</a>
+    <a href="https://pixelabs.net">Pixelabs</a>
+  </nav>
 </header>
 
 <main class="wrap">
-  <section class="hero">
-    <div>
-      <h1><span class="crashed">crashed.</span><span class="restored">restored.</span></h1>
-      <p class="lede">Your computer died in the middle of your coding agent sessions. <strong>relight</strong> finds those Claude Code, Gemini, Codex and Copilot CLI conversations and opens them again.</p>
-      <code class="cmd"><b>$</b>git clone https://github.com/thepixelabs/relight<br><b>$</b>cd relight<br><b>$</b>python3 -m relight</code>
+  <section class="hero" id="hero" data-state="idle">
+    <div class="hero-copy">
+      <h1>
+        <span class="crashed">crashed.</span>
+        <span class="restored">restored.</span>
+      </h1>
+      <p class="lede">Your Mac panicked at 3 am and took every coding agent with it. <strong>relight</strong> finds your saved conversations on disk and reopens each one in its own tab.</p>
+
+      <ul class="agents" aria-label="Supported coding agents">
+        <li class="ag-claude"><span class="ag-dot"></span>Claude Code</li>
+        <li class="ag-gemini"><span class="ag-dot"></span>Gemini (agy)</li>
+        <li class="ag-codex"><span class="ag-dot"></span>Codex</li>
+        <li class="ag-copilot"><span class="ag-dot"></span>Copilot CLI</li>
+      </ul>
+
+      <div class="install">
+        <code class="cmd" id="install-cmd"><b>$</b>git clone https://github.com/thepixelabs/relight &amp;&amp; cd relight &amp;&amp; python3 -m relight</code>
+        <button type="button" class="copy-btn" id="copy-btn" aria-label="Copy install command">Copy</button>
+      </div>
       <p class="meta">Python 3.9+ · nothing to install · no network · MIT</p>
     </div>
-    <ol class="win">
-      <li><h2 class="step">1 · You run one command</h2>
-<pre><span class="o">$</span> python3 -m relight</pre></li>
-      <li><h2 class="step">2 · It lists your recent sessions</h2>
-<pre><span class="o">1</span>  Fix the login redirect   <span class="d">claude</span>
-<span class="o">2</span>  Draft release notes      <span class="d">gemini</span>
 
-Which ones? <span class="b">all</span></pre></li>
-      <li><h2 class="step">3 · Your conversations are back</h2>
-        <div class="back"><span>Fix the login redirect</span><span>Draft release notes</span></div></li>
-    </ol>
+    <div class="demo-shell" id="demo-shell" data-state="idle">
+      <div class="restored-tabs" id="restored-tabs" aria-live="polite"></div>
+
+      <div class="term-win" id="term-win" tabindex="0" aria-label="Interactive relight TUI preview">
+        <div class="term-bar">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="term-title">python3 -m relight</span>
+          <span class="term-pill" id="term-state-pill">boot 03:14</span>
+        </div>
+
+        <div class="tui-head">
+          <div class="ember-ansi" id="ember-ansi" aria-hidden="true"></div>
+          <div class="tui-head-info">
+            <div class="tui-title-row">
+              <strong class="tui-brand">relight</strong>
+              <span class="tui-sub" id="tui-summary">4 sessions · 1 open · 2 picked</span>
+            </div>
+            <div class="tui-groups" role="tablist" aria-label="Group sessions by">
+              <span class="tui-glabel">Group [g]:</span>
+              <button type="button" class="gbtn is-active" data-group="time" role="tab" aria-selected="true">Time</button>
+              <button type="button" class="gbtn" data-group="folder" role="tab" aria-selected="false">Folder</button>
+              <button type="button" class="gbtn" data-group="agent" role="tab" aria-selected="false">Agent</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tui-list" id="tui-list" role="listbox" aria-label="Demo sessions"></div>
+
+        <div class="tui-inspector" id="tui-inspector"></div>
+
+        <div class="tui-actions">
+          <span class="tui-keys">click or <kbd>j</kbd><kbd>k</kbd> <kbd>space</kbd> <kbd>g</kbd> <kbd>enter</kbd></span>
+          <div class="tui-btns">
+            <button type="button" class="btn-crash" id="btn-crash">↻ Simulate 3am crash</button>
+            <button type="button" class="btn-relight" id="btn-relight">⚡ Relight (2)</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section>
+  <section class="story-sec">
     <h2>Goodnight, agents</h2>
     <ol class="line">
       <li><time>almost midnight</time><h3>Just one more prompt</h3><p>You said that an hour ago.</p></li>
-      <li><time>past 1 am</time><h3>Night shift</h3><p>Four agents get the heavy lifting: the test suite, a big refactor, a migration, the docs. You go to bed feeling extremely productive.</p></li>
-      <li class="boom"><time>sometime around 3</time><h3>Nobody sees the crash</h3><p>The Mac panics and restarts in the dark. Every agent stops mid-sentence.</p></li>
-      <li><time>8 am</time><h3>Good morning</h3><p>Login screen. The terminal brings back yesterday's text, and nothing is running behind it.</p></li>
-      <li><time>a minute later</time><h3>relight</h3><p>Type <strong>all</strong>. All four conversations reopen in their folders. Ask each one where it stopped.</p></li>
+      <li><time>past 1 am</time><h3>Night shift</h3><p>Four agents get the heavy lifting: the test suite, a refactor, a migration, the docs. You go to bed feeling productive.</p></li>
+      <li class="boom"><time>around 3 am</time><h3>Nobody sees the crash</h3><p>The Mac panics and restarts in the dark. Every agent stops mid-sentence.</p></li>
+      <li><time>8 am</time><h3>Good morning</h3><p>Login screen. Your terminal tabs are gone, and every agent session is dead.</p></li>
+      <li class="relit"><time>8:01 am</time><h3>relight</h3><p>Hit <strong>Enter</strong>. Every conversation reopens in its own folder and tab. Ask each one where it stopped.</p></li>
     </ol>
   </section>
 
-  <section>
-    <h2>Where it runs</h2>
-    <ul class="plat">
-      <li><b>macOS · iTerm2</b>Each session opens in its own tab.</li>
-      <li><b>tmux</b>A window for each session. Not yet tested on Linux.</li>
-      <li class="soft"><b>macOS · Terminal.app</b>A window for each session. Not yet tested.</li>
-      <li class="soft"><b>other terminals</b>Prints the commands to run. Windows is not supported.</li>
-    </ul>
-    <p class="note">Gemini means Google's Antigravity CLI (agy). It can't know what was open, so it lists sessions by recent activity. Running commands are not restarted. Permission prompts are skipped only for sessions that already skipped them.</p>
+  <section class="info-sec">
+    <div class="two-col">
+      <div>
+        <h2>Where it runs</h2>
+        <ul class="plat">
+          <li><b>macOS · iTerm2</b><span>Opens a new window and one tab per session.</span></li>
+          <li><b>tmux</b><span>A dedicated window for each session.</span></li>
+          <li class="soft"><b>macOS · Terminal.app</b><span>One window per session.</span></li>
+          <li class="soft"><b>Any other terminal</b><span>Prints the exact commands to run (<code>--print</code>).</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Built to trust</h2>
+        <ul class="trust">
+          <li><b>Read-only</b><span>Never touches agent transcripts or history files.</span></li>
+          <li><b>Zero dependencies</b><span>Pure Python 3.9+ stdlib (<code>curses</code>). Clone and run.</span></li>
+          <li><b>No network</b><span>100% local. Zero telemetry, zero calls home.</span></li>
+          <li><b>Permission parity</b><span>Skip-permissions is restored only where it was already on (<code>--ask-permissions</code> turns it off).</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Gemini uses Google's Antigravity CLI (<code>agy</code>). relight lists sessions by recent activity before the restart, marks sessions that are already running so they aren't opened twice, and keeps a <code>--plain</code> mode for pipes and scripts. Windows is not supported.</p>
   </section>
 </main>
 
 <footer class="wrap foot">
   <span>Built by Pixelabs</span>
-  <nav><a href="https://github.com/thepixelabs/relight">Source</a><a href="https://github.com/thepixelabs/relight/blob/main/LICENSE">License</a><a href="https://pixelabs.net/#projects">More projects</a></nav>
+  <nav>
+    <a href="https://github.com/thepixelabs/relight">Source</a>
+    <a href="https://github.com/thepixelabs/relight/blob/main/LICENSE">License</a>
+    <a href="https://pixelabs.net/#projects">More projects</a>
+  </nav>
 </footer>
 </body>
 </html>

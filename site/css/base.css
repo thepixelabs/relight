@@ -1,42 +1,191 @@
-/* Orange = the crash, blue = the recovery. */
+/* Orange = the crash/ember, blue = relit/restored. */
 :root {
   color-scheme: dark;
-  --bg:#090e1c; --panel:#0e1529; --ink:#eef3ff; --ink-2:#a9b5d1; --ink-3:#7b88a8;
-  --orange:#ff8a1f; --amber:#ffb547; --blue:#2f7bff; --sky:#4db8ff;
-  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --bg: #090e1c;
+  --panel: #0d1426;
+  --panel-deep: #070b15;
+  --ink: #eef3ff;
+  --ink-2: #a9b5d1;
+  --ink-3: #7584a6;
+  --orange: #ff8a1f;
+  --ember: #eb5f19;
+  --amber: #ffb547;
+  --gold: #ffd46b;
+  --blue: #2f7bff;
+  --sky: #4db8ff;
+  --ice: #cdf0ff;
+  --green: #4ade80;
+  --violet: #c084fc;
+  --border: rgba(77, 184, 255, .24);
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
-@font-face { font-family:"Jost"; src:url("../assets/fonts/jost-latin-variable.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
-@font-face { font-family:"JetBrains Mono"; src:url("../assets/fonts/jetbrains-mono-latin-variable.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
-*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-body { background:var(--bg); color:var(--ink); font:17px/1.6 "Jost", system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(55vmax 55vmax at 100% 0, rgba(255,138,31,.17), transparent 60%),
-    radial-gradient(60vmax 60vmax at 0 100%, rgba(47,123,255,.2), transparent 60%),
-    linear-gradient(rgba(77,184,255,.055) 1px, transparent 1px) 0 0/100% 44px,
-    linear-gradient(90deg, rgba(77,184,255,.055) 1px, transparent 1px) 0 0/44px 100%; }
-a { color:inherit; }
-:focus-visible { outline:2px solid var(--sky); outline-offset:3px; }
-.wrap { max-width:1100px; margin-inline:auto; padding-inline:clamp(18px,4vw,36px); }
-.head { display:flex; justify-content:space-between; align-items:center; padding-block:22px; }
-.head a { text-decoration:none; font:700 15px var(--mono); }
-.brand { display:flex; align-items:center; gap:10px; }
-.head nav { display:flex; gap:22px; }
-.head nav a { color:var(--ink-2); font-weight:500; font-size:13px; }
-.head nav a:hover, .foot a:hover { color:var(--amber); }
 
-.hero { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:44px; align-items:center; padding-block:clamp(30px,6vw,72px); }
-h1 { font:800 clamp(2.6rem,6.2vw,4.6rem)/1.02 var(--mono); letter-spacing:-.06em; }
-h1 span { display:block; }
-.crashed { position:relative; color:transparent; }
-.crashed::before, .crashed::after { content:"crashed."; position:absolute; inset:0; color:var(--orange); text-shadow:0 0 28px rgba(255,138,31,.55); }
-.crashed::before { clip-path:inset(0 0 50% 0); transform:translateX(-2px); }
-.crashed::after { clip-path:inset(50% 0 0 0); transform:translateX(3px); }
-.restored { color:var(--sky); text-shadow:0 0 28px rgba(47,123,255,.9); }
-.lede { color:var(--ink-2); font-size:1.15rem; margin-block:22px 26px; max-width:42ch; }
-.cmd { display:block; overflow-x:auto; white-space:nowrap; line-height:1.9; font:13px var(--mono); padding:14px 16px; border-radius:10px; background:var(--panel); border:1px solid rgba(255,138,31,.45); box-shadow:6px 6px 0 rgba(47,123,255,.35); }
-.cmd b { color:var(--orange); margin-right:8px; }
-.meta { margin-top:18px; color:var(--ink-3); font:12px var(--mono); }
-@media (max-width:860px) { .hero { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:420px) { .cmd { font-size:11px; padding-inline:12px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+@font-face {
+  font-family: "Jost";
+  src: url("../assets/fonts/jost-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 "Jost", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52vmax 52vmax at 96% 4%, rgba(255, 138, 31, .16), transparent 60%),
+    radial-gradient(58vmax 58vmax at 4% 96%, rgba(47, 123, 255, .2), transparent 60%),
+    linear-gradient(rgba(77, 184, 255, .048) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(77, 184, 255, .048) 1px, transparent 1px) 0 0 / 44px 100%;
+}
+
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 4px; }
+
+.wrap {
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 36px);
+}
+
+/* Header */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 22px;
+}
+.head a { text-decoration: none; font: 700 15px var(--mono); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-ember .ember-body { fill: var(--orange); transition: fill .25s ease; }
+.brand:hover .ember-body { fill: var(--sky); }
+.head nav { display: flex; gap: 22px; }
+.head nav a { color: var(--ink-2); font-weight: 500; font-size: 13px; transition: color .18s ease; }
+.head nav a:hover, .foot a:hover { color: var(--amber); }
+
+/* Hero Layout */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  gap: clamp(28px, 4vw, 48px);
+  align-items: center;
+  padding-block: clamp(24px, 5vw, 56px);
+}
+
+h1 {
+  font: 800 clamp(2.5rem, 5.6vw, 4.4rem) / 1.01 var(--mono);
+  letter-spacing: -.06em;
+}
+h1 span { display: block; }
+
+.crashed { position: relative; color: transparent; }
+.crashed::before,
+.crashed::after {
+  content: "crashed.";
+  position: absolute;
+  inset: 0;
+  color: var(--orange);
+  text-shadow: 0 0 28px rgba(255, 138, 31, .52);
+}
+.crashed::before { clip-path: inset(0 0 50% 0); transform: translateX(-2px); }
+.crashed::after { clip-path: inset(50% 0 0 0); transform: translateX(3px); }
+
+.restored {
+  color: var(--sky);
+  text-shadow: 0 0 28px rgba(47, 123, 255, .85);
+}
+
+.lede {
+  color: var(--ink-2);
+  font-size: 1.08rem;
+  margin-block: 18px 20px;
+  max-width: 44ch;
+}
+.lede strong { color: var(--ink); font-weight: 600; }
+
+/* Supported agent pills */
+.agents {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.agents li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font: 600 12px var(--mono);
+  color: var(--ink-2);
+  background: rgba(13, 20, 38, .85);
+  border: 1px solid rgba(169, 181, 209, .18);
+}
+.ag-dot { width: 7px; height: 7px; border-radius: 50%; }
+.ag-claude .ag-dot { background: var(--orange); }
+.ag-gemini .ag-dot { background: var(--sky); }
+.ag-codex .ag-dot { background: var(--green); }
+.ag-copilot .ag-dot { background: var(--violet); }
+
+/* Copyable Install Box */
+.install {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 138, 31, .45);
+  box-shadow: 6px 6px 0 rgba(47, 123, 255, .32);
+}
+.cmd {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 12.5px/1.65 var(--mono);
+  color: var(--ink);
+}
+.cmd b { color: var(--orange); margin-right: 8px; }
+
+.copy-btn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font: 700 12px var(--mono);
+  color: var(--ink);
+  background: rgba(47, 123, 255, .2);
+  border: 1px solid rgba(77, 184, 255, .4);
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.copy-btn:hover { background: rgba(47, 123, 255, .35); border-color: var(--sky); }
+.copy-btn.is-copied {
+  background: rgba(74, 222, 128, .18);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.meta { margin-top: 14px; color: var(--ink-3); font: 12px var(--mono); }
+
+@media (max-width: 940px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}

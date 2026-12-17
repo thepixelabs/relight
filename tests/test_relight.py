@@ -128,5 +128,16 @@ class SourcesTest(unittest.TestCase):
         for bad in ("0", "6", "2-1", "x", "1-"):
             self.assertIsNone(cli.pick(bad, 5), bad)
 
+    def test_reopen_prints_command_and_skips_running(self):
+        s1 = sources.Session("claude", IDENT, "/w", "a", 1.0, skip=True)
+        args = cli.parse(["--print", "--ask-permissions"])
+        with mock.patch.object(cli.running, "subprocess") as ps:
+            ps.run.return_value.stdout = ""
+            self.assertEqual(cli.reopen([(1, s1)], args), 0)
+            self.assertFalse(s1.skip)
+        with mock.patch.object(cli.running, "subprocess") as ps:
+            ps.run.return_value.stdout = f"claude --resume {IDENT}\n"
+            self.assertEqual(cli.reopen([(1, s1)], args), 0)
+
 if __name__ == "__main__":
     unittest.main()

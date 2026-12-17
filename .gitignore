@@ -1,4 +1,39 @@
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
 *.egg-info/
 build/
 dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Local secrets & cache
+.env
+.env.*
+*.pem
+*.key
+last.json
+.cache/
+
+# AI coding agent local folders
+.claude/
+.gemini/
+.codex/
+.copilot/
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

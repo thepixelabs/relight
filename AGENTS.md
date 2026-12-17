@@ -15,36 +15,18 @@ window or tab of the terminal relight was run from.
 The person running it has just lost their work and may have dozens of sessions. They
 should understand the list at a glance, pick quickly, and never open the wrong one.
 
-## Your task: a better TUI
+## Runtime constraints
 
-The owner finds today's list ugly and hard to scan. It is plain `print` output from
-`cli.show()`, two lines per session, then an `input()` prompt. The order is by last
-activity before the restart, newest first, across every agent. To the owner that reads
-as unsorted: tools, folders and dates are interleaved with nothing grouping them.
-
-Build a proper interactive picker. What the owner wants:
-
-- Clearly laid out and good-looking: aligned columns, colour, a header, a footer with keys.
-- Grouped or sorted so it is easy to scan. Good options: group by time (just before the
-  crash, earlier that day, earlier days) or by project folder, newest first in each group.
-  Pick one, and make it obvious which order is in use.
-- Move with arrow keys or j/k, select with space, select all, Enter to open, q to quit.
-  Typing numbers should still work.
-- Show for each session: agent, title, folder, last active, and the two markers
-  `skips permissions` and `already open`. Already open rows are dimmed and can't be picked.
-- Works in an 80-column terminal, in dark and light themes, and when colour is off
-  (`NO_COLOR` set, or not a TTY).
-
-Constraints for the TUI:
-
-- Standard library only. Use `curses` (it ships with Python on macOS and Linux). No pip
-  packages: relight is run straight from a clone with `python3 -m relight`.
-- Python 3.9 or newer. macOS ships 3.9, so no 3.10+ syntax (`match`, `X | Y` types,
-  nested same-type quotes in f-strings). Run the tests on `/usr/bin/python3`.
-- Keep the plain mode. When stdin or stdout is not a TTY, print the list as today and keep
-  the `Which ones?` prompt; scripts and pipes depend on it. Add a `--plain` flag that forces it.
-- Put the TUI in its own module (for example `relight/tui.py`, split further if it grows).
-  `cli.py` calls it; providers and terminals don't know it exists.
+- **Standard library only.** The TUI uses `curses` (bundled with Python on macOS and Linux).
+  No pip packages: relight runs straight from a clone with `python3 -m relight`.
+- **Python 3.9 or newer.** macOS ships 3.9, so avoid 3.10+ syntax (`match`, `X | Y` types,
+  nested same-type quotes in f-strings). Run tests on `/usr/bin/python3` as well as `python3`.
+- **Keep plain mode.** When stdin or stdout is not a TTY, `TERM=dumb`, or `--plain` is set,
+  fall back to `cli.show()` and (in a TTY) `cli.ask()`. Scripts and pipes depend on it.
+- **Terminal compatibility.** The TUI must fit 80 columns, work on dark and light themes
+  (`curses.use_default_colors()`), and respect `NO_COLOR`.
+- **Isolation.** The TUI lives in `relight/tui/`. `cli.py` calls it; providers and terminals
+  don't know it exists.
 
 ## Rules that must not break
 
@@ -69,18 +51,25 @@ Constraints for the TUI:
 ```
 relight/
   __main__.py        python3 -m relight -> cli.main()
-  cli.py             arguments, saved list, show / pick / ask, reopen
+  cli.py             arguments, saved list, plain show / pick / ask, TUI launch, reopen
   boot.py            time of the last start (macOS sysctl, Linux /proc/stat)
   sources.py         asks every provider, applies the time window, sorts
   running.py         which listed sessions are already running (from `ps`)
   terminals.py       opens one command per new iTerm2 tab, Terminal.app window or tmux window
+  tui/
+    __init__.py      curses loop (`pick_interactive`) and in-place reopen callback
+    model.py         pure-Python state, grouping (Time/Folder/Agent), filter, key handling
+    render.py        80-col dark/light renderer, NO_COLOR support, key translation
+    art.py           Ember ANSI sprite header
   providers/
     base.py          Session, resume commands, skip flags, clean(), JSON helpers
     claude.py        Claude Code
     agy.py           Gemini, through Google's Antigravity CLI (`agy`)
     codex.py         OpenAI Codex CLI
     copilot.py       GitHub Copilot CLI
-tests/test_relight.py
+tests/
+  test_relight.py    CLI, providers, terminals, cache, and running-session tests
+  test_tui.py        TUI grouping, filtering, key-to-action, and plain-fallback tests
 site/                the landing page (static, deployed separately; leave it alone)
 ```
 
@@ -92,8 +81,10 @@ site/                the landing page (static, deployed separately; leave it alo
 3. If not, `sources.find(cutoff, hours)` calls each provider's `sessions(root, before, since)`,
    keeps sessions active within `hours` before the cutoff, or whose file was written in the
    two hours before it, and sorts newest first. The result is saved.
-4. `cli.show()` prints the list; `cli.ask()` reads the choice; `cli.pick()` parses `1 3 5-7`
-   or `all`.
+4. `cli.choose_interactive()` launches `tui.pick_interactive()` when in a TTY (unless `--plain`
+   or `TERM=dumb`). With a detected terminal and no `--print`, `_open_for_tui()` opens chosen
+   sessions in-place, marks them open, and keeps the TUI running until `q`. In plain or piped
+   mode (or on `curses.error`), it falls back to `cli.show()` and `cli.ask()`.
 5. `cli.reopen()` drops sessions that are already open, then `terminals.open_all()` opens one
    new window or tab per session, each running `cd <folder> && <resume command>`.
    With `--print`, or in an unknown terminal, it prints those commands instead.

@@ -1,5 +1,6 @@
 """Reopen the AI coding sessions you had before your computer restarted."""
 import argparse
+import curses
 import json
 import os
 import subprocess
@@ -19,10 +20,12 @@ def cache_file():
 def save(key, sessions):
     """Keep the list, so its numbers stay the same on every run."""
     path = cache_file()
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     data = {"key": key, "sessions": [asdict(s) for s in sessions]}
-    path.write_text(json.dumps(data), encoding="utf-8")
-    path.chmod(0o600)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(data, handle)
+    os.chmod(path, 0o600)
 
 
 def load(key=None):
@@ -78,6 +81,8 @@ def parse(argv):
                         help="never add a skip-permissions flag")
     parser.add_argument("--refresh", action="store_true",
                         help="build the list again instead of reusing the saved one")
+    parser.add_argument("--plain", action="store_true",
+                        help="print the plain text list instead of the interactive picker")
     parser.add_argument("--terminal", choices=["iterm", "terminal", "tmux"])
     parser.add_argument("--version", action="version", version=__version__)
     return parser.parse_args(argv)
@@ -112,7 +117,7 @@ def ask(total):
 
 
 def reopen(chosen, args):
-    open_ids = running.running_ids(chosen)
+    open_ids = running.running_ids([s for _, s in chosen])
     for number, session in chosen:
         if session.id in open_ids:
             print(f"Skipping {number}: it is already open.")
@@ -135,6 +140,56 @@ def reopen(chosen, args):
     return 0
 
 
+def use_tui(args):
+    return (not args.plain and sys.stdin.isatty() and sys.stdout.isatty()
+            and os.environ.get("TERM", "") != "dumb")
+
+
+def _open_for_tui(sessions, terminal):
+    """Callback that opens chosen sessions while keeping the TUI alive."""
+    def _callback(numbers, ask_permissions, force=False):
+        pairs = [(n, sessions[n - 1]) for n in numbers]
+        open_ids = set() if force else running.running_ids([s for _, s in pairs])
+        to_open = [(n, s) for n, s in pairs if s.id not in open_ids]
+        if not to_open:
+            return [], "Already open — press f to force-open in a new window."
+        batch = []
+        for _, s in to_open:
+            batch.append(
+                sources.Session(s.tool, s.id, s.cwd, s.title, s.last, s.touched,
+                                False if ask_permissions else s.skip)
+            )
+        try:
+            terminals.open_all(batch, terminal)
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+            return [], f"Could not open window: {error}"
+        noun = "session" if len(to_open) == 1 else "sessions"
+        return [n for n, _ in to_open], f"Reopened {len(to_open)} {noun}. Press q to quit."
+    return _callback
+
+
+def choose_interactive(sessions, open_ids, args):
+    if use_tui(args):
+        terminal = None if args.dry else (args.terminal or terminals.detect())
+        on_open = _open_for_tui(sessions, terminal) if terminal else None
+        on_refresh = lambda: running.running_ids(sessions)
+        try:
+            from . import tui
+            cutoff = (None if args.now else boot.boot_time()) or time.time()
+            numbers, args.ask_permissions = tui.pick_interactive(
+                sessions, open_ids, cutoff=cutoff,
+                ask_permissions=args.ask_permissions,
+                on_open=on_open, on_refresh=on_refresh,
+            )
+            return numbers
+        except curses.error:
+            pass
+    show(sessions, open_ids)
+    if not sys.stdin.isatty():
+        return []
+    return ask(len(sessions))
+
+
 def main(argv=None):
     args = parse(argv)
     # With numbers, reuse the list the user just saw so they can't shift.
@@ -148,8 +203,5 @@ def main(argv=None):
             print(f"Use numbers from 1 to {len(sessions)}, or all.")
             return 2
     else:
-        show(sessions, running.running_ids(sessions))
-        if not sys.stdin.isatty():
-            return 0
-        numbers = ask(len(sessions))
+        numbers = choose_interactive(sessions, running.running_ids(sessions), args)
     return reopen([(n, sessions[n - 1]) for n in numbers], args) if numbers else 0
