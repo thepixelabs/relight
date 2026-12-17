@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,14 @@ class SourcesTest(unittest.TestCase):
         (self.claude / "projects" / "p").mkdir(parents=True)
         self.agy.mkdir()
 
+    def date_files(self):
+        """Give every sample file a modification time just before the boot."""
+        for path in Path(self.tmp.name).rglob("*"):
+            if path.is_file():
+                os.utime(path, (BOOT - 60, BOOT - 60))
+
     def find(self):
+        self.date_files()
         return sources.find(BOOT, 12, {"claude": self.claude, "gemini": self.agy})
 
     def test_claude_session_ignores_activity_after_boot(self):
@@ -39,6 +47,14 @@ class SourcesTest(unittest.TestCase):
                 for i in (IDENT, "x; rm -rf ~")]
         (self.agy / "history.jsonl").write_text("\n".join(map(json.dumps, rows)))
         self.assertEqual([s.id for s in self.find()], [IDENT])
+
+    def test_skips_files_untouched_in_window(self):
+        rows = [{"type": "user", "cwd": "/w", "timestamp": "2033-05-18T03:00:00Z"}]
+        path = self.claude / "projects" / "p" / f"{IDENT}.jsonl"
+        path.write_text(json.dumps(rows[0]))
+        self.date_files()
+        os.utime(path, (BOOT - 86400, BOOT - 86400))
+        self.assertEqual(sources.find(BOOT, 12, {"claude": self.claude}), [])
 
     def test_missing_folders(self):
         roots = dict.fromkeys(("claude", "gemini", "codex", "copilot"), "/nope")
@@ -70,7 +86,7 @@ class SourcesTest(unittest.TestCase):
                 ("event_msg", {"type": "user_message", "message": "fix it"})]
         (folder / "rollout-x.jsonl").write_text("\n".join(
             json.dumps({"timestamp": at, "type": k, "payload": p}) for k, p in rows))
-        [found] = sources.find(BOOT, 12, {"codex": root})
+        [found] = (self.date_files(), sources.find(BOOT, 12, {"codex": root}))[1]
         self.assertEqual(found.argv(), ["codex", "resume", IDENT, base.SKIP["codex"]])
 
     def test_codex_older_sandbox_field(self):
@@ -90,7 +106,7 @@ class SourcesTest(unittest.TestCase):
         (folder / "events.jsonl").write_text("\n".join(
             json.dumps({"timestamp": "2033-05-18T03:00:00Z", "type": k, "data": d})
             for k, d in rows))
-        [found] = sources.find(BOOT, 12, {"copilot": root})
+        [found] = (self.date_files(), sources.find(BOOT, 12, {"copilot": root}))[1]
         self.assertEqual((found.title, found.cwd), ("Release notes", "/w"))
         self.assertEqual(found.argv(), ["copilot", f"--resume={IDENT}"])
 
