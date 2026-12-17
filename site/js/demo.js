@@ -147,7 +147,6 @@
 
     const openCount = SESSIONS.filter((s) => s.open).length;
     summaryEl.textContent = `${SESSIONS.length} sessions · ${openCount} open · ${selected.size} picked`;
-    shell.dataset.state = selected.size > 0 ? "relit" : "idle";
     for (const gb of groupBtns) {
       const active = gb.dataset.group === groupMode;
       gb.classList.toggle("is-active", active);
