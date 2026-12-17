@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from backtabs import cli, sources, terminals
+from relight import cli, sources, terminals
 
 BOOT = 2_000_000_000.0
 IDENT = "11111111-2222-3333-4444-555555555555"

@@ -3,40 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>backtabs: get your AI coding sessions back</title>
-  <meta name="description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists your Claude Code and agy sessions and reopens them.">
+  <title>relight: get your AI coding sessions back</title>
+  <meta name="description" content="Your computer crashed and took your coding agent sessions with it. relight lists your Claude Code and agy sessions and reopens them.">
   <meta name="theme-color" content="#090e1c">
-  <link rel="canonical" href="https://backtabs.pixelabs.net/">
+  <link rel="canonical" href="https://relight.pixelabs.net/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="backtabs: get your AI coding sessions back">
-  <meta property="og:description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists your Claude Code and agy sessions and reopens them.">
-  <meta property="og:url" content="https://backtabs.pixelabs.net/">
+  <meta property="og:title" content="relight: get your AI coding sessions back">
+  <meta property="og:description" content="Your computer crashed and took your coding agent sessions with it. relight lists your Claude Code and agy sessions and reopens them.">
+  <meta property="og:url" content="https://relight.pixelabs.net/">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/page.css">
 </head>
 <body>
 <header class="wrap head">
-  <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="26" height="26">backtabs</a>
-  <nav><a href="https://github.com/thepixelabs/backtabs">GitHub</a><a href="https://pixelabs.net">Pixelabs</a></nav>
+  <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="26" height="26">relight</a>
+  <nav><a href="https://github.com/thepixelabs/relight">GitHub</a><a href="https://pixelabs.net">Pixelabs</a></nav>
 </header>
 
 <main class="wrap">
   <section class="hero">
     <div>
       <h1><span class="crashed">crashed.</span><span class="restored">restored.</span></h1>
-      <p class="lede">Your computer died and took every coding agent tab with it. <strong>backtabs</strong> finds those Claude Code and agy conversations and opens them again.</p>
-      <code class="cmd"><b>$</b>brew install thepixelabs/tap/backtabs</code>
-      <p class="meta">then type backtabs · no dependencies · no network · MIT</p>
+      <p class="lede">Your computer died in the middle of your coding agent sessions. <strong>relight</strong> finds those Claude Code and agy conversations and opens them again.</p>
+      <code class="cmd"><b>$</b>git clone https://github.com/thepixelabs/relight<br><b>$</b>cd relight<br><b>$</b>python3 -m relight</code>
+      <p class="meta">Python 3.9+ · nothing to install · no network · MIT</p>
     </div>
     <ol class="win">
-      <li><h2 class="step">1 · You type one word</h2>
-<pre><span class="o">$</span> backtabs</pre></li>
+      <li><h2 class="step">1 · You run one command</h2>
+<pre><span class="o">$</span> python3 -m relight</pre></li>
       <li><h2 class="step">2 · It lists your recent sessions</h2>
 <pre><span class="o">1</span>  Fix the login redirect   <span class="d">claude</span>
 <span class="o">2</span>  Draft release notes      <span class="d">agy</span>
 
 Which ones? <span class="b">all</span></pre></li>
-      <li><h2 class="step">3 · Your tabs are back</h2>
+      <li><h2 class="step">3 · Your conversations are back</h2>
         <div class="back"><span>Fix the login redirect</span><span>Draft release notes</span></div></li>
     </ol>
   </section>
@@ -45,26 +45,26 @@ Which ones? <span class="b">all</span></pre></li>
     <h2>One bad night, rewound</h2>
     <ol class="line">
       <li><time>02:14</time><h3>Everything goes dark</h3><p>After the restart your terminal shows old text. The agents behind it are gone.</p></li>
-      <li><time>meanwhile</time><h3>Nothing was lost</h3><p>Each conversation is still a file on your disk. backtabs only reads them.</p></li>
-      <li><time>02:18</time><h3>Type one word</h3><p>Run <strong>backtabs</strong>, pick the numbers, and each session opens in its own folder.</p></li>
+      <li><time>meanwhile</time><h3>Nothing was lost</h3><p>Each conversation is still a file on your disk. relight only reads them.</p></li>
+      <li><time>02:18</time><h3>Run one command</h3><p>Start <strong>relight</strong>, pick the numbers, and each session reopens in its own folder.</p></li>
     </ol>
   </section>
 
   <section>
     <h2>Where it runs</h2>
     <ul class="plat">
-      <li><b>macOS · iTerm2</b>A tab for each session.</li>
+      <li><b>macOS · iTerm2</b>Each session opens in its own tab.</li>
       <li><b>tmux</b>A window for each session. Not yet tested on Linux.</li>
       <li class="soft"><b>macOS · Terminal.app</b>A window for each session. Not yet tested.</li>
       <li class="soft"><b>other terminals</b>Prints the commands to run. Windows is not supported.</li>
     </ul>
-    <p class="note">It can't know which tabs were open, so it lists sessions by recent activity. Running commands are not restarted. Permission prompts are skipped only for sessions that already skipped them.</p>
+    <p class="note">It can't know what was open, so it lists sessions by recent activity. Running commands are not restarted. Permission prompts are skipped only for sessions that already skipped them.</p>
   </section>
 </main>
 
 <footer class="wrap foot">
   <span>Built by Pixelabs</span>
-  <nav><a href="https://github.com/thepixelabs/backtabs">Source</a><a href="https://github.com/thepixelabs/backtabs/blob/main/LICENSE">License</a><a href="https://pixelabs.net/#projects">More projects</a></nav>
+  <nav><a href="https://github.com/thepixelabs/relight">Source</a><a href="https://github.com/thepixelabs/relight/blob/main/LICENSE">License</a><a href="https://pixelabs.net/#projects">More projects</a></nav>
 </footer>
 </body>
 </html>

@@ -13,7 +13,7 @@ from . import __version__, boot, sources, terminals
 
 def cache_file():
     base = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(base) / "backtabs" / "last.json"
+    return Path(base) / "relight" / "last.json"
 
 
 def save(sessions):
@@ -59,8 +59,8 @@ def pick(text, total):
 
 def parse(argv):
     parser = argparse.ArgumentParser(
-        prog="backtabs", description=__doc__,
-        epilog="Run `backtabs` on its own: it lists your sessions and asks which to open.")
+        prog="python3 -m relight", description=__doc__,
+        epilog="Run it with no numbers: it lists your sessions and asks which to open.")
     parser.add_argument("numbers", nargs="*",
                         help="sessions to reopen, e.g. 1 3 5-7, or all")
     parser.add_argument("--hours", type=float, default=12,
