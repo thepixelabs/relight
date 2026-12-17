@@ -7,7 +7,11 @@ Works with Claude Code and agy (Google Antigravity CLI). Python 3.9+, no depende
 
 ## Install
 
-    pipx install git+https://github.com/thepixelabs/backtabs
+    brew install thepixelabs/tap/backtabs
+
+Without Homebrew, with [uv](https://docs.astral.sh/uv/):
+
+    uv tool install git+https://github.com/thepixelabs/backtabs
 
 ## Use
 

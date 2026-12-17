@@ -34,7 +34,7 @@ h1 span { display:block; }
 .crashed::after { clip-path:inset(50% 0 0 0); transform:translateX(3px); }
 .restored { color:var(--sky); text-shadow:0 0 28px rgba(47,123,255,.9); }
 .lede { color:var(--ink-2); font-size:1.15rem; margin-block:22px 26px; max-width:42ch; }
-.cmd { display:block; overflow-wrap:anywhere; font:13px var(--mono); padding:14px 16px; border-radius:10px; background:var(--panel); border:1px solid rgba(255,138,31,.45); box-shadow:6px 6px 0 rgba(47,123,255,.35); }
+.cmd { display:block; overflow-x:auto; white-space:nowrap; font:13px var(--mono); padding:14px 16px; border-radius:10px; background:var(--panel); border:1px solid rgba(255,138,31,.45); box-shadow:6px 6px 0 rgba(47,123,255,.35); }
 .cmd b { color:var(--orange); margin-right:8px; }
 .meta { margin-top:18px; color:var(--ink-3); font:12px var(--mono); }
 @media (max-width:860px) { .hero { grid-template-columns:minmax(0,1fr); } }
