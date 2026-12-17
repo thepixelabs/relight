@@ -38,4 +38,5 @@ h1 span { display:block; }
 .cmd b { color:var(--orange); margin-right:8px; }
 .meta { margin-top:18px; color:var(--ink-3); font:12px var(--mono); }
 @media (max-width:860px) { .hero { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:420px) { .cmd { font-size:11px; padding-inline:12px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
