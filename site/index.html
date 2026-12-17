@@ -1,81 +1,106 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>backtabs: get your AI coding sessions back</title>
-<meta name="description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists the Claude Code and agy sessions you had and reopens them.">
-<link rel="canonical" href="https://backtabs.pixelabs.net/">
-<meta property="og:title" content="backtabs: get your AI coding sessions back">
-<meta property="og:description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists the Claude Code and agy sessions you had and reopens them.">
-<meta property="og:url" content="https://backtabs.pixelabs.net/">
-<style>
-  :root { color-scheme: light dark; --bg:#f0f1f6; --card:#fafafd; --text:#1b1b27; --soft:#45465a; --edge:#1a8f3c; --link:#a0145f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0d0e14; --card:#151722; --text:#eceef6; --soft:#b6b9cc; --edge:#7dff6a; --link:#ff6fb5; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:1rem/1.7 system-ui, sans-serif; }
-  main, header, footer { max-width:46rem; margin:0 auto; padding:1.25rem; }
-  h1 { font-size:clamp(1.75rem, 5vw, 2.5rem); line-height:1.2; }
-  h2 { font-size:1.2rem; margin:2.25rem 0 .5rem; }
-  p, li { color:var(--soft); }
-  a { color:var(--link); }
-  code, pre, .label, header a { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  pre { font-size:.8125rem; line-height:1.6; background:var(--card); border:1px solid var(--edge); border-radius:8px; padding:1rem 1.25rem; overflow-x:auto; }
-  .note { font-size:.875rem; }
-  .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:.75rem; align-items:stretch; list-style:none; padding:0; margin:2rem 0; }
-  .step { background:var(--card); border:1px solid color-mix(in srgb, var(--soft) 30%, transparent); border-radius:12px; padding:1rem; text-align:center; }
-  .step b { display:block; margin-top:.75rem; } .step span { display:block; font-size:.85rem; color:var(--soft); line-height:1.5; }
-  .arrow { align-self:center; font-size:1.5rem; color:var(--edge); }
-  .art { height:5.5rem; display:flex; align-items:center; justify-content:center; gap:.35rem; }
-  .tab { width:2.6rem; height:2.2rem; border:2px solid var(--soft); border-top-width:7px; border-radius:6px; display:flex; align-items:center; justify-content:center; font:.8rem ui-monospace, Menlo, monospace; }
-  .dead .tab { border-style:dashed; opacity:.55; } .dead .tab:nth-child(1) { transform:rotate(-12deg) translateY(6px); } .dead .tab:nth-child(3) { transform:rotate(14deg) translateY(9px); }
-  .back .tab { border-color:var(--edge); animation:pop 3.6s ease-out infinite; } .back .tab:nth-child(2) { animation-delay:.25s; } .back .tab:nth-child(3) { animation-delay:.5s; }
-  .disk { width:4.5rem; } .disk i { display:block; height:1.25rem; margin-top:3px; border:2px solid var(--link); border-radius:50%/45%; }
-  @keyframes pop { 0% { transform:translateY(14px) scale(.6); opacity:0; } 12%, 90% { transform:none; opacity:1; } 100% { opacity:0; } }
-  @media (prefers-reduced-motion: reduce) { .back .tab { animation:none; } }
-  @media (max-width:40rem) { .flow { grid-template-columns:1fr; } .arrow { transform:rotate(90deg); justify-self:center; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>backtabs: get your AI coding sessions back</title>
+  <meta name="description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists your Claude Code and agy sessions and reopens them.">
+  <meta name="theme-color" content="#0d0e14">
+  <link rel="canonical" href="https://backtabs.pixelabs.net/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="backtabs: get your AI coding sessions back">
+  <meta property="og:description" content="Your computer crashed and your coding agent tabs went with it. backtabs lists your Claude Code and agy sessions and reopens them.">
+  <meta property="og:url" content="https://backtabs.pixelabs.net/">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/page.css">
 </head>
 <body>
-<header><a href="https://pixelabs.net">pixelabs</a></header>
+<div class="aurora" aria-hidden="true"><i></i><i></i></div>
+
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="24" height="24"><b>BACK</b><em>TABS</em></a>
+    <nav>
+      <a href="https://github.com/thepixelabs/backtabs">GitHub</a>
+      <a href="https://pixelabs.net">Pixelabs</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-      <p class="label">&gt; backtabs</p>
-      <h1>Your machine crashed. Get your sessions back.</h1>
-      <ol class="flow" aria-label="How backtabs works">
-        <li class="step"><div class="art dead" aria-hidden="true"><div class="tab">×</div><div class="tab">×</div><div class="tab">×</div></div><b>1. Crash</b><span>Your tabs and the agents in them are gone.</span></li>
-        <li class="arrow" aria-hidden="true">→</li>
-        <li class="step"><div class="art" aria-hidden="true"><div class="disk"><i></i><i></i><i></i></div></div><b>2. Still on disk</b><span>Every conversation was saved. backtabs finds them.</span></li>
-        <li class="arrow" aria-hidden="true">→</li>
-        <li class="step"><div class="art back" aria-hidden="true"><div class="tab">&gt;_</div><div class="tab">&gt;_</div><div class="tab">&gt;_</div></div><b>3. Back</b><span>Pick the numbers. Each opens in its own folder.</span></li>
+  <section class="hero">
+    <div class="wrap">
+      <span class="tag mono">Crash recovery for coding agents</span>
+      <h1 class="wordmark" aria-label="backtabs"><b>BACK</b><em>TABS</em></h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="sub">Your machine crashed. Get your sessions back.</p>
+      <p class="lede">One command lists the Claude Code and agy conversations you had and reopens them, each in its own tab.</p>
+      <div class="facts mono">
+        <span class="fact">No dependencies</span><span class="fact">No network</span><span class="fact">Open source</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="console">
+        <div class="bar mono"><span>After the reboot</span><span>Example</span></div>
+<pre><span class="g">$</span> backtabs
+  <span class="p">1</span>  claude  <span class="d">May 17 23:41</span>  Fix the login redirect
+             <span class="c">~/code/webapp</span>
+  <span class="p">2</span>  agy     <span class="d">May 17 23:02</span>  Draft release notes
+             <span class="c">~/code/cli</span>  <span class="d">[skips permissions]</span>
+
+Which ones? (e.g. 1 3 5-7, all, or Enter to quit): <span class="g">all</span>
+Reopened 2.<span class="cursor"></span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li class="step">
+          <svg viewBox="0 0 240 110" aria-hidden="true"><g transform="rotate(-11 43 55)"><rect class="lost" x="12" y="28" width="62" height="54" rx="8"/><path class="lost" d="M12 43h62"/><path class="lost" d="M35 55l16 16m0-16l-16 16"/></g><g transform="rotate(3 120 55)"><rect class="lost" x="89" y="28" width="62" height="54" rx="8"/><path class="lost" d="M89 43h62"/><path class="lost" d="M112 55l16 16m0-16l-16 16"/></g><g transform="rotate(13 197 55)"><rect class="lost" x="166" y="28" width="62" height="54" rx="8"/><path class="lost" d="M166 43h62"/><path class="lost" d="M189 55l16 16m0-16l-16 16"/></g></svg>
+          <h3>1. Crash</h3>
+          <p>The terminal brings back old text. The agents behind it are gone.</p>
+        </li>
+        <li class="step">
+          <svg viewBox="0 0 240 110" aria-hidden="true"><path class="saved" d="M70 70a50 12 0 0 0 100 0v18a50 12 0 0 1-100 0z"/><ellipse class="saved" cx="120" cy="70" rx="50" ry="12"/><path class="saved" d="M70 44a50 12 0 0 0 100 0v18a50 12 0 0 1-100 0z"/><ellipse class="saved" cx="120" cy="44" rx="50" ry="12"/><path class="saved" d="M70 18a50 12 0 0 0 100 0v18a50 12 0 0 1-100 0z"/><ellipse class="saved" cx="120" cy="18" rx="50" ry="12"/></svg>
+          <h3>2. Still on disk</h3>
+          <p>Every conversation was saved. backtabs reads them and lists the recent ones.</p>
+        </li>
+        <li class="step">
+          <svg viewBox="0 0 240 110" aria-hidden="true"><g class="pop"><rect class="live" x="12" y="28" width="62" height="54" rx="8"/><path class="live" d="M12 43h62"/><path class="prompt" d="M26 55l8 7-8 7M40 71h16"/></g><g class="pop"><rect class="live" x="89" y="28" width="62" height="54" rx="8"/><path class="live" d="M89 43h62"/><path class="prompt" d="M103 55l8 7-8 7M117 71h16"/></g><g class="pop"><rect class="live" x="166" y="28" width="62" height="54" rx="8"/><path class="live" d="M166 43h62"/><path class="prompt" d="M180 55l8 7-8 7M194 71h16"/></g></svg>
+          <h3>3. Back</h3>
+          <p>Pick the numbers. Each session reopens in its own folder.</p>
+        </li>
       </ol>
+    </div>
+  </section>
 
-      <pre class="term" aria-label="Example of running backtabs"><code>$ backtabs
-  1  claude  May 17 23:41  Fix the login redirect
-             ~/code/webapp
-  2  agy     May 17 23:02  Draft release notes
-             ~/code/cli  [skips permissions]
-
-Which ones? (e.g. 1 3 5-7, all, or Enter to quit): all
-Reopened 2.</code></pre>
-
-      <h2>Install</h2>
-      <pre class="term"><code>pipx install git+https://github.com/thepixelabs/backtabs</code></pre>
-      <p>Then run <code>backtabs</code>. Python 3.9 or newer, no dependencies.</p>
-
-      <ul>
-        <li>Works with Claude Code and agy, in iTerm2, tmux or Terminal.app.</li>
-        <li>Only reads your session files. No network requests.</li>
-        <li>Skips permission prompts only for sessions that already did.</li>
-      </ul>
-      <p class="note">
-        It can't know which tabs were open, so it lists sessions by recent activity.
-        Commands that were running are not restarted.
-      </p>
-
+  <section class="section">
+    <div class="wrap">
+      <div class="console">
+        <div class="bar mono"><span>Install</span><span>Python 3.9+</span></div>
+<pre><span class="g">$</span> pipx install git+https://github.com/thepixelabs/backtabs
+<span class="g">$</span> backtabs</pre>
+      </div>
+      <p class="note">On macOS it opens iTerm2 tabs, Terminal.app windows or tmux windows. On Linux (not yet tested) it uses tmux. In other terminals it prints the commands to run. Windows is not supported. It can't know which tabs were open, so it lists sessions by recent activity. Running commands are not restarted. Permission prompts are skipped only for sessions that already skipped them.</p>
+    </div>
+  </section>
 </main>
-<footer>
-<a href="https://github.com/thepixelabs/backtabs">Source on GitHub</a> ·
-<a href="https://pixelabs.net/#projects">More from Pixelabs</a>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="mono">Built by Pixelabs</p>
+    <nav>
+      <a href="https://github.com/thepixelabs/backtabs">Source</a>
+      <a href="https://github.com/thepixelabs/backtabs/blob/main/LICENSE">MIT</a>
+      <a href="https://pixelabs.net/#projects">More projects</a>
+    </nav>
+  </div>
 </footer>
 </body>
 </html>
