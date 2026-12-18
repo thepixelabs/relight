@@ -42,15 +42,18 @@ def _logs(root, before):
     return texts
 
 
-def _skipped(logs, ident):
-    """Did the last agy process that used this conversation skip permissions?"""
+CLEAN_EXIT = "CLI program exited, shutting down"
+
+
+def _log_state(logs, ident):
+    """From the last pre-cutoff agy log that used `ident`: (skip, was_open)."""
     used = re.compile(r"(Created|Streaming|Sending user message to) conversation.*"
                       + re.escape(ident))
     marker = SKIP["gemini"] + ": auto-approving"
     for text in logs:
         if used.search(text):
-            return marker in text
-    return False
+            return marker in text, CLEAN_EXIT not in text
+    return False, False
 
 
 def sessions(root, before, since=0.0):
@@ -70,6 +73,7 @@ def sessions(root, before, since=0.0):
     for ident, (last, workspace, display) in seen.items():
         title, parent = meta.get(ident, ("", ""))
         if not parent and SAFE_ID.match(ident):
+            skip, was_open = _log_state(logs, ident)
             yield Session("gemini", ident, workspace or os.path.expanduser("~"),
                           clean(title or display or ""), last,
-                          skip=_skipped(logs, ident))
+                          skip=skip, was_open=was_open)

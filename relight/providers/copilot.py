@@ -21,22 +21,28 @@ def _workspace(path):
 
 
 def _read(path, before):
-    title, last, skip, cwd = "", 0.0, False, ""
+    title, last, skip, cwd, closed = "", 0.0, False, "", False
     for record in json_lines(path):
+        kind = record.get("type")
         stamp = epoch(record.get("timestamp"))
         data = record.get("data")
-        if not isinstance(data, dict):
-            continue
-        if record.get("type") == "session.start" and isinstance(data.get("context"), dict):
+        if kind == "session.start" and isinstance(data, dict) and isinstance(data.get("context"), dict):
             cwd = cwd or str(data["context"].get("cwd") or "")
         if stamp >= before:
             continue
         last = max(last, stamp)
-        if record.get("type") == "session.permissions_changed":
+        if kind == "session.shutdown":
+            closed = True
+            continue
+        if kind:
+            closed = False
+        if not isinstance(data, dict):
+            continue
+        if kind == "session.permissions_changed":
             skip = data.get("allowAllPermissions") is True
-        if record.get("type") == "user.message":
+        if kind == "user.message":
             title = title or str(data.get("content", ""))
-    return title, last, skip, cwd
+    return title, last, skip, cwd, not closed
 
 
 def sessions(root, before, since=0.0):
@@ -46,7 +52,7 @@ def sessions(root, before, since=0.0):
             touched = events.stat().st_mtime
             if touched < since:
                 continue
-            title, last, skip, started_in = _read(events, before)
+            title, last, skip, started_in, was_open = _read(events, before)
         except OSError:
             continue
         try:
@@ -56,4 +62,5 @@ def sessions(root, before, since=0.0):
         cwd = info.get("cwd") or started_in
         if title and cwd and last and SAFE_ID.match(folder.name):
             yield Session("copilot", folder.name, cwd,
-                          clean(info.get("name") or title), last, touched, skip)
+                          clean(info.get("name") or title), last, touched,
+                          skip, was_open=was_open)

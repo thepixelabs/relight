@@ -74,7 +74,7 @@ contains your session titles, folders, and IDs.
 
 ## Limits
 
-- It can't always tell what was open when the crash happened. For Claude Code it checks leftover session PID files (`~/.claude/sessions/`) to flag sessions that were still running (`[open at crash]`); for other agents, or if those files were already cleaned up, it falls back to recent activity.
+- It can't always tell what was open when the crash happened. For Claude Code (leftover `~/.claude/sessions/` PID files), Gemini/`agy` (CLI logs without a clean shutdown), and Copilot CLI (transcripts without `session.shutdown`), it flags sessions that appear to have been running (`[open at crash]`). For Codex, or when those markers are unavailable, it falls back to recent activity.
 - Resuming a Claude Code session in an untrusted folder (including `~`) stops on Claude's "Do you trust the files in this folder?" prompt until you confirm it.
 - Running commands and unfinished tasks are not restarted.
 - Apart from the permissions flag, your original command-line flags are not restored.
