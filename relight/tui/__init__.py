@@ -1,10 +1,14 @@
 """Interactive curses session picker for relight."""
 import curses
 import os
+import time
 
 from .art import DEFAULT_MASCOT
 from .model import PickerState
 from .render import Renderer, init_theme, read_key
+
+REFRESH_MS = 2000
+OPEN_GRACE_SEC = 3.0
 
 
 def pick_interactive(sessions, open_ids=(), cutoff=None, ask_permissions=False,
@@ -32,10 +36,15 @@ def pick_interactive(sessions, open_ids=(), cutoff=None, ask_permissions=False,
         except curses.error:
             pass
         stdscr.keypad(True)
+        if on_refresh is not None:
+            stdscr.timeout(REFRESH_MS)
         use_color = init_theme()
         renderer = Renderer(use_color=use_color, mascot=mascot)
+        last_open_at = 0.0
+        dirty = True
 
         def _do_open(nums, force=False):
+            nonlocal last_open_at
             if on_open is None:
                 return nums
             state.status = f"Opening {len(nums)}..."
@@ -43,14 +52,28 @@ def pick_interactive(sessions, open_ids=(), cutoff=None, ask_permissions=False,
             opened, msg = on_open(nums, state.ask_permissions, force)
             if opened:
                 state.mark_opened(opened)
+                last_open_at = time.monotonic()
             state.status = msg
             return None
 
         while True:
-            renderer.draw(stdscr, state)
+            if dirty:
+                renderer.draw(stdscr, state)
+                dirty = False
             key = read_key(stdscr)
-            if not key or key == "RESIZE":
+            if not key:
+                if (on_refresh is not None
+                        and time.monotonic() - last_open_at >= OPEN_GRACE_SEC):
+                    live = set(on_refresh())
+                    current = {it.session.id for it in state.items if it.is_open}
+                    if live != current:
+                        state.sync_open_ids(live)
+                        dirty = True
                 continue
+            if key == "RESIZE":
+                dirty = True
+                continue
+            dirty = True
             action, result = state.handle_key(key)
             if action == "quit":
                 return []

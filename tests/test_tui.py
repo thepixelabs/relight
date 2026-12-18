@@ -147,10 +147,14 @@ class TuiModelTest(unittest.TestCase):
         self.assertTrue(state.by_number[1].was_opened)
 
         # Once the user closes that tab, live ps refresh clears is_open
-        # while keeping was_opened, and the row can be picked again.
+        # while keeping was_opened, clears the [opened] row badge, and allows re-picking.
+        self.assertEqual(render.row_badge(state.by_number[1]), " [opened]")
         state.sync_open_ids(set())
         self.assertFalse(state.by_number[1].is_open)
         self.assertTrue(state.by_number[1].was_opened)
+        self.assertEqual(state.open_count(), 0)
+        self.assertNotIn("[opened]", render.row_badge(state.by_number[1]))
+        self.assertEqual(render.row_badge(state.by_number[1]), " !skip")
         state.handle_key(" ")
         self.assertEqual(state.selected, {1})
 

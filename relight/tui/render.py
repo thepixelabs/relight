@@ -89,6 +89,18 @@ def short_folder(folder, width):
     return "…" + folder[-(width - 1):]
 
 
+def row_badge(item, ask_permissions=False):
+    """Short status tag at the right edge of a session row."""
+    if item.is_open:
+        return " [opened]" if item.was_opened else " [open]"
+    badge = ""
+    if item.session.was_open:
+        badge += " [was open]"
+    if item.session.skip and not ask_permissions:
+        badge += " !skip"
+    return badge
+
+
 def format_when(ts, cutoff):
     """Compact timestamp: HH:MM if same day as cutoff, else Mon DD."""
     t_loc = time.localtime(ts)
@@ -223,16 +235,7 @@ class Renderer:
         tool = f"{s.tool:<7}"
         when = format_when(s.last, state.cutoff)
 
-        badge = ""
-        if item.is_open:
-            badge = " [opened]" if item.was_opened else " [open]"
-        elif item.was_opened:
-            badge = " [opened]"
-        else:
-            if s.was_open:
-                badge += " [was open]"
-            if s.skip and not state.ask_permissions:
-                badge += " !skip"
+        badge = row_badge(item, state.ask_permissions)
 
         # Responsive column budget (works cleanly at 80 columns and wider).
         fixed = 1 + 1 + 3 + 1 + len(num) + 1 + 7 + 2 + 2 + len(when) + len(badge) + 2
