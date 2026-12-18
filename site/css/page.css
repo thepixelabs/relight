@@ -273,7 +273,6 @@ h2 {
   font-size: 1.05rem;
   line-height: 1.65;
   color: #d6e0f5;
-  max-width: 78ch;
 }
 .callout strong { color: var(--ink); font-weight: 600; }
 .callout code {
