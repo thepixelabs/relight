@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import tempfile
@@ -74,6 +75,72 @@ class SourcesTest(unittest.TestCase):
         path.write_text("\n".join(map(json.dumps, rows)))
         [found] = self.find()
         self.assertEqual(found.argv()[-1], base.SKIP["claude"])
+
+    def test_claude_crashed_pid_file_marks_open_at_crash_and_sorts_first(self):
+        crashed_id = IDENT
+        closed_id = "22222222-3333-4444-5555-666666666666"
+        post_boot_id = "33333333-4444-5555-6666-777777777777"
+        stale_zombie_id = "44444444-5555-6666-7777-888888888888"
+
+        # Closed session is newer than crashed session, but crashed session sorts first.
+        for sid, ts in (
+            (crashed_id, "2033-05-18T01:00:00Z"),
+            (closed_id, "2033-05-18T03:20:00Z"),
+            (post_boot_id, "2033-05-18T03:10:00Z"),
+            (stale_zombie_id, "2033-05-18T03:05:00Z"),
+        ):
+            row = {"type": "user", "cwd": "/w", "timestamp": ts}
+            (self.claude / "projects" / "p" / f"{sid}.jsonl").write_text(json.dumps(row))
+
+        sdir = self.claude / "sessions"
+        sdir.mkdir()
+        # Pre-boot crashed session PID file (ms timestamps).
+        (sdir / "12345.json").write_text(json.dumps({
+            "pid": 12345, "sessionId": crashed_id,
+            "startedAt": int((BOOT - 10000) * 1000),
+            "updatedAt": int((BOOT - 7200) * 1000),
+        }))
+        # Post-boot live session PID file must NOT mark was_open.
+        (sdir / "23456.json").write_text(json.dumps({
+            "pid": 23456, "sessionId": post_boot_id,
+            "startedAt": int((BOOT + 120) * 1000),
+            "updatedAt": int((BOOT + 180) * 1000),
+        }))
+        # Zombie PID file from days earlier before the session was resumed and closed.
+        zombie = sdir / "34567.json"
+        zombie.write_text(json.dumps({
+            "pid": 34567, "sessionId": stale_zombie_id,
+            "startedAt": int((BOOT - 86400 * 5) * 1000),
+            "updatedAt": int((BOOT - 86400 * 5) * 1000),
+        }))
+        # Corrupt file must be ignored cleanly.
+        (sdir / "bad.json").write_text("{not json")
+
+        self.date_files()
+        os.utime(zombie, (BOOT - 86400 * 5, BOOT - 86400 * 5))
+
+        found = sources.find(BOOT, 12, {"claude": self.claude})
+        by_id = {s.id: s for s in found}
+        self.assertEqual(found[0].id, crashed_id)
+        self.assertTrue(by_id[crashed_id].was_open)
+        self.assertFalse(by_id[closed_id].was_open)
+        self.assertFalse(by_id[post_boot_id].was_open)
+        self.assertFalse(by_id[stale_zombie_id].was_open)
+
+        buf = io.StringIO()
+        with mock.patch("sys.stdout", buf):
+            cli.show(found)
+        self.assertIn("[open at crash]", buf.getvalue())
+
+    def test_load_old_cache_without_was_open_field(self):
+        old_row = {"tool": "claude", "id": IDENT, "cwd": "/w",
+                   "title": "old", "last": BOOT - 60, "touched": BOOT - 60, "skip": False}
+        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": self.tmp.name}):
+            path = cli.cache_file()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"key": [round(BOOT), 12], "sessions": [old_row]}))
+            [loaded] = cli.load([round(BOOT), 12])
+        self.assertFalse(loaded.was_open)
 
     def test_codex_session(self):
         root = Path(self.tmp.name) / "codex"

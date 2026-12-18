@@ -14,8 +14,9 @@ Python 3.9+, no dependencies.
 
 Nothing to install. Python 3.9 or newer.
 
-It opens an interactive picker grouped by time (just before restart, earlier
-that day, earlier days), with an Ember header and a live command preview:
+It opens an interactive picker grouped by time (open at crash, just before
+restart, earlier that day, earlier days), with an Ember header and a live
+command preview:
 
 - `↑`/`↓` or `j`/`k` move, `Space` pick, `a` select all, `n` clear
 - `g` cycle grouping (`Time`, `Folder`, `Agent`), `/` filter, `p` toggle ask-permissions
@@ -59,7 +60,7 @@ running are marked `[already open]` and are not opened twice.
 
 | Agent | Folder | Override |
 |---|---|---|
-| Claude Code | `~/.claude/projects/` | `CLAUDE_CONFIG_DIR` |
+| Claude Code | `~/.claude/projects/` and `~/.claude/sessions/` | `CLAUDE_CONFIG_DIR` |
 | Gemini (`agy`) | `~/.gemini/antigravity-cli/` | |
 | Codex | `~/.codex/sessions/` | `CODEX_HOME` |
 | Copilot CLI | `~/.copilot/session-state/` | `COPILOT_HOME` |
@@ -73,7 +74,8 @@ contains your session titles, folders, and IDs.
 
 ## Limits
 
-- It can't know what was open. It lists sessions by recent activity.
+- It can't always tell what was open when the crash happened. For Claude Code it checks leftover session PID files (`~/.claude/sessions/`) to flag sessions that were still running (`[open at crash]`); for other agents, or if those files were already cleaned up, it falls back to recent activity.
+- Resuming a Claude Code session in an untrusted folder (including `~`) stops on Claude's "Do you trust the files in this folder?" prompt until you confirm it.
 - Running commands and unfinished tasks are not restarted.
 - Apart from the permissions flag, your original command-line flags are not restored.
 - These file formats are internal to each tool and can change in any release.

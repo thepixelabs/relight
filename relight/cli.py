@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from . import __version__, boot, running, sources, terminals
@@ -43,7 +43,8 @@ def show(sessions, open_ids=()):
     for number, s in enumerate(sessions, 1):
         when = time.strftime("%b %d %H:%M", time.localtime(s.last))
         folder = sources.clean(s.cwd.replace(str(Path.home()), "~", 1), 200)
-        mark = "  [skips permissions]" if s.skip else ""
+        mark = "  [open at crash]" if s.was_open else ""
+        mark += "  [skips permissions]" if s.skip else ""
         mark += "  [already open]" if s.id in open_ids else ""
         print(f"{number:>3}  {s.tool:<7}  {when}  {s.title}\n{'':>14}{folder}{mark}")
 
@@ -155,10 +156,7 @@ def _open_for_tui(sessions, terminal):
             return [], "Already open — press f to force-open in a new window."
         batch = []
         for _, s in to_open:
-            batch.append(
-                sources.Session(s.tool, s.id, s.cwd, s.title, s.last, s.touched,
-                                False if ask_permissions else s.skip)
-            )
+            batch.append(replace(s, skip=False if ask_permissions else s.skip))
         try:
             terminals.open_all(batch, terminal)
         except (OSError, RuntimeError, subprocess.CalledProcessError) as error:

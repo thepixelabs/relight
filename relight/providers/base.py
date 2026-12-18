@@ -24,6 +24,7 @@ class Session:
     last: float            # last activity before the cutoff
     touched: float = 0.0   # file modification time, when known
     skip: bool = False     # was skipping permission prompts
+    was_open: bool = False # evidence the session was still running at cutoff
 
     def argv(self):
         command = [part.format(self.id) for part in RESUME[self.tool]]

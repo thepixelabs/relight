@@ -101,6 +101,7 @@ class Session:
     last: float     # last activity before the cutoff (epoch seconds)
     touched: float  # file modification time, 0 if unknown
     skip: bool      # was skipping permission prompts
+    was_open: bool  # evidence the session was still running at cutoff
 ```
 
 `Session.argv()` builds the resume command from `RESUME` and `SKIP` in `providers/base.py`.
@@ -113,7 +114,7 @@ anything recorded at or after `before`, and skips files last written before `sin
 
 | Tool | Where | Resume | Skip flag | How skip is detected |
 |---|---|---|---|---|
-| Claude Code | `~/.claude/projects/*/<id>.jsonl` (`CLAUDE_CONFIG_DIR`) | `claude --resume <id>` | `--dangerously-skip-permissions` | last `permissionMode` is `bypassPermissions` |
+| Claude Code | `~/.claude/projects/*/<id>.jsonl` and `sessions/*.json` (`CLAUDE_CONFIG_DIR`) | `claude --resume <id>` | `--dangerously-skip-permissions` | last `permissionMode` is `bypassPermissions` |
 | Gemini (`agy`) | `~/.gemini/antigravity-cli/history.jsonl`, titles in `conversation_summaries.db` | `agy --conversation <id>` | `--dangerously-skip-permissions` | the last CLI log that used the conversation says it was auto-approving |
 | Codex | `~/.codex/sessions/**/rollout-*.jsonl` (`CODEX_HOME`) | `codex resume <id>` | `--dangerously-bypass-approvals-and-sandbox` | `approval_policy: never` with `permission_profile.type: disabled` (or older `sandbox_policy: danger-full-access`) |
 | Copilot CLI | `~/.copilot/session-state/<id>/` (`COPILOT_HOME`) | `copilot --resume=<id>` | `--allow-all` | last `session.permissions_changed` has `allowAllPermissions: true` |

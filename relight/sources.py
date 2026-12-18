@@ -20,4 +20,4 @@ def find(before, hours, roots=None):
         found += PROVIDERS[name].sessions(root, before, oldest)
     keep = [s for s in found
             if s.last >= since or before - 7200 < s.touched < before + 60]
-    return sorted(keep, key=lambda s: s.last, reverse=True)
+    return sorted(keep, key=lambda s: (s.was_open, s.last), reverse=True)

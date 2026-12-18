@@ -37,15 +37,17 @@ def display_folder(cwd):
 
 def time_bucket(session, cutoff):
     """Bucket a session relative to the restart/cutoff timestamp."""
+    if session.was_open:
+        return (0, "Open at crash")
     if cutoff - session.last <= 1800 or (
         session.touched and cutoff - 1800 <= session.touched <= cutoff + 60
     ):
-        return (0, "Just before restart")
+        return (1, "Just before restart")
     cut_day = time.localtime(cutoff)[:3]
     ses_day = time.localtime(session.last)[:3]
     if ses_day == cut_day or cutoff - session.last <= 43200:
-        return (1, "Earlier that day")
-    return (2, "Earlier days")
+        return (2, "Earlier that day")
+    return (3, "Earlier days")
 
 
 def build_rows(items, group_mode, query, cutoff):
@@ -80,7 +82,9 @@ def build_rows(items, group_mode, query, cutoff):
 
     rows = []
     for label in sorted(buckets, key=lambda k: order_keys[k]):
-        group_items = sorted(buckets[label], key=lambda it: it.session.last, reverse=True)
+        group_items = sorted(buckets[label],
+                             key=lambda it: (it.session.was_open, it.session.last),
+                             reverse=True)
         rows.append(ListRow(kind="header", label=label, count=len(group_items)))
         for it in group_items:
             rows.append(ListRow(kind="session", item=it))
@@ -88,7 +92,8 @@ def build_rows(items, group_mode, query, cutoff):
 
 
 def _matches(item, needle):
-    hay = f"#{item.number} {item.session.tool} {item.session.title} {item.folder}".lower()
+    extra = " open at crash" if item.session.was_open else ""
+    hay = f"#{item.number} {item.session.tool} {item.session.title} {item.folder}{extra}".lower()
     return needle in hay
 
 

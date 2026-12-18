@@ -1,5 +1,6 @@
 """Curses rendering for the relight interactive session picker."""
 import curses
+from dataclasses import replace
 import os
 import time
 
@@ -227,8 +228,11 @@ class Renderer:
             badge = " [opened]" if item.was_opened else " [open]"
         elif item.was_opened:
             badge = " [opened]"
-        elif s.skip and not state.ask_permissions:
-            badge = " !skip"
+        else:
+            if s.was_open:
+                badge += " [was open]"
+            if s.skip and not state.ask_permissions:
+                badge += " !skip"
 
         # Responsive column budget (works cleanly at 80 columns and wider).
         fixed = 1 + 1 + 3 + 1 + len(num) + 1 + 7 + 2 + 2 + len(when) + len(badge) + 2
@@ -283,6 +287,8 @@ class Renderer:
             return
         s = cur.session
         flags = []
+        if s.was_open:
+            flags.append("open at crash")
         if s.skip:
             flags.append("skips permissions (suppressed)" if state.ask_permissions
                          else "skips permissions")
@@ -296,9 +302,7 @@ class Renderer:
             info += " · [" + ", ".join(flags) + "]"
         _safe_addstr(win, y + 1, 0, clip(info, width - 1), self.attr(P_ACCENT))
 
-        preview_session = s if not state.ask_permissions else type(s)(
-            s.tool, s.id, s.cwd, s.title, s.last, s.touched, False
-        )
+        preview_session = s if not state.ask_permissions else replace(s, skip=False)
         cmd = sources.clean(f"$ {terminals.command_line(preview_session)}", max(1, width - 2))
         _safe_addstr(win, y + 2, 1, clip(cmd, width - 2), self.muted())
 

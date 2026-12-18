@@ -43,6 +43,26 @@ class TuiModelTest(unittest.TestCase):
         state.handle_key("g")
         self.assertEqual(state.group_mode, "time")
 
+    def test_open_at_crash_bucket_and_filter(self):
+        sessions = _sample_sessions()
+        sessions[2] = sources.Session(
+            sessions[2].tool, sessions[2].id, sessions[2].cwd,
+            sessions[2].title, sessions[2].last, skip=True, was_open=True,
+        )
+        state = model.PickerState(sessions, cutoff=BOOT)
+        headers = [r.label for r in state.rows if r.kind == "header"]
+        self.assertEqual(headers[0], "Open at crash")
+        first_row = next(r for r in state.rows if r.kind == "session")
+        # Saved number (#3) is preserved even when promoted to the top group.
+        self.assertEqual(first_row.item.number, 3)
+
+        # Filtering by "crash" finds the open-at-crash session.
+        state.handle_key("/")
+        for ch in "crash":
+            state.handle_key(ch)
+        state.handle_key("ENTER")
+        self.assertEqual([r.item.number for r in state.rows if r.kind == "session"], [3])
+
     def test_navigation_skips_headers_and_toggles_selection(self):
         state = model.PickerState(_sample_sessions(), cutoff=BOOT)
         self.assertEqual(state.current.number, 1)
