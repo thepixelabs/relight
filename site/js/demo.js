@@ -15,26 +15,26 @@
   const SESSIONS = [
     {
       num: 1, tool: "claude", title: "Fix the login redirect",
-      folder: "~/code/webapp", time: "03:11", bucket: "Just before restart",
-      skip: true, open: false,
+      folder: "~/code/webapp", time: "03:11", bucket: "Open at crash",
+      skip: true, open: false, wasOpen: true,
       cmd: "cd ~/code/webapp && claude --resume 8f3a1c02 --dangerously-skip-permissions",
     },
     {
       num: 2, tool: "gemini", title: "Draft release notes",
-      folder: "~/code/relight", time: "03:04", bucket: "Just before restart",
-      skip: false, open: false,
+      folder: "~/code/relight", time: "03:04", bucket: "Open at crash",
+      skip: false, open: false, wasOpen: true,
       cmd: "cd ~/code/relight && agy --conversation c91e4b20",
     },
     {
       num: 3, tool: "codex", title: "Migrate billing webhooks",
       folder: "~/code/webapp", time: "01:42", bucket: "Earlier that night",
-      skip: true, open: false,
+      skip: true, open: false, wasOpen: false,
       cmd: "cd ~/code/webapp && codex resume 5b77d91e --dangerously-bypass-approvals-and-sandbox",
     },
     {
       num: 4, tool: "copilot", title: "Fix flaky e2e tests",
       folder: "~/code/api", time: "00:19", bucket: "Earlier that night",
-      skip: false, open: true,
+      skip: false, open: true, wasOpen: false,
       cmd: "cd ~/code/api && copilot --resume=2a90f411",
     },
   ];
@@ -95,6 +95,7 @@
     const meta = document.createElement("div");
     meta.className = "insp-meta";
     const flags = [];
+    if (cur.wasOpen) flags.push("open at crash");
     if (cur.skip) flags.push("skips permissions");
     if (cur.open) flags.push("already open");
     const suffix = flags.length ? ` · [${flags.join(", ")}]` : "";
